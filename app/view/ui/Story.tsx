@@ -1,7 +1,6 @@
 import QuoteIcon from "@/public/icons/quote.svg";
+import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
-import type { PlacedImage } from "@/app/model/coverCrop";
-import { CoverImage } from "@/app/view/ui/CoverImage";
 
 const bodyClass =
   "px-[clamp(20px,3.125vw,60px)] text-body leading-[1.33]";
@@ -20,18 +19,21 @@ export function StoryPortrait({
   alt,
   className = "object-cover",
 }: {
-  src: PlacedImage;
+  src: StaticImageData;
   alt: string;
   className?: string;
 }) {
   return (
-    <CoverImage
-      image={src}
-      alt={alt}
-      frameClassName="relative h-[560px] w-full"
-      className={className}
-      sizes="(min-width: 1024px) 50vw, 100vw"
-    />
+    <div className="relative h-[560px] w-full">
+      <Image
+        src={src}
+        alt={alt}
+        placeholder="blur"
+        fill
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        className={className}
+      />
+    </div>
   );
 }
 

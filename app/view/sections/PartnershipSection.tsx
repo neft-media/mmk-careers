@@ -1,6 +1,6 @@
 import panteleevFile from "@/public/images/peoples/panteleev.jpg";
 import shishkinaFile from "@/public/images/peoples/shishkina.jpg";
-import { placed } from "@/app/model/coverCrop";
+import { placed } from "@/app/shared/coverCrop";
 
 const panteleev = placed(panteleevFile, "/images/peoples/panteleev.jpg");
 const shishkina = placed(shishkinaFile, "/images/peoples/shishkina.jpg");

@@ -4,8 +4,9 @@ import { Hero } from "@/app/view/sections/Hero";
 import { NoPhotoSection } from "@/app/view/sections/NoPhotoSection";
 import { PartnershipSection } from "@/app/view/sections/PartnershipSection";
 import { PercentSection } from "@/app/view/sections/PercentSection";
-import { PersonPhotoSection } from "@/app/view/sections/PersonPhotoSection";
+import { PhotoStorySection } from "@/app/view/sections/PhotoStorySection";
 import { Prose } from "@/app/view/sections/Prose";
+import { PersonStory } from "@/app/view/ui/PersonStory";
 
 export default function Home() {
   return (
@@ -27,7 +28,17 @@ export default function Home() {
       </Prose>
       {people.map((person) =>
         person.kind === "photo" ? (
-          <PersonPhotoSection key={person.id} {...person} />
+          <PhotoStorySection
+            key={person.id}
+            title={person.title}
+            cover={person.cover}
+            coverAlt={person.coverAlt}
+            coverClassName={person.coverClassName}
+            coverShift={person.coverShift}
+            coverNarrowRight={person.coverNarrowRight}
+            pullUp={person.pullUp}
+            story={<PersonStory {...person} />}
+          />
         ) : (
           <NoPhotoSection key={person.id} {...person} />
         ),

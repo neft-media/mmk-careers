@@ -73,9 +73,7 @@ export function coverSrc(file: string, aspect: string, focusX: number, focusY: n
 // Every crop the page can ask for. The static build writes these files.
 export const COVER_SOURCES: { file: string; focus: readonly (readonly [number, number])[] }[] = [
   { file: "/images/peoples/lavruhin/main.jpg", focus: [[0.7, 0.5], [0.55, 0.5]] },
-  { file: "/images/peoples/lavruhin/1.jpg", focus: [[0.5, 0.5]] },
   { file: "/images/peoples/multanov/main.jpg", focus: [[0.7, 0.5], [0.4, 0.5]] },
-  { file: "/images/peoples/multanov/1.jpg", focus: [[0.5, 0]] },
   { file: "/images/peoples/podchuvalov/main.jpg", focus: [[1, 0.5], [0.85, 0.5]] },
   { file: "/images/peoples/panteleev.jpg", focus: [[0.5, 0.2]] },
   { file: "/images/peoples/shishkina.jpg", focus: [[0.5, 0.15]] },

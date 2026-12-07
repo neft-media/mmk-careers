@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import type { PlacedImage } from "@/app/model/coverCrop";
+import type { PlacedImage } from "@/app/shared/coverCrop";
 import { CoverImage } from "@/app/view/ui/CoverImage";
 import { HorizontalTitle, TitlePhrase } from "@/app/view/sections/HorizontalTitle";
 import { useDesktopMotion } from "@/app/shared/hooks/useDesktopMotion";

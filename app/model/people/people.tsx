@@ -3,13 +3,12 @@ import lavruhinPortraitFile from "@/public/images/peoples/lavruhin/1.jpg";
 import multanovCoverFile from "@/public/images/peoples/multanov/main.jpg";
 import multanovPortraitFile from "@/public/images/peoples/multanov/1.jpg";
 import podchuvalovCoverFile from "@/public/images/peoples/podchuvalov/main.jpg";
-import { placed, type PlacedImage } from "@/app/model/coverCrop";
+import { placed, type PlacedImage } from "@/app/shared/coverCrop";
+import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 
 const lavruhinCover = placed(lavruhinCoverFile, "/images/peoples/lavruhin/main.jpg");
-const lavruhinPortrait = placed(lavruhinPortraitFile, "/images/peoples/lavruhin/1.jpg");
 const multanovCover = placed(multanovCoverFile, "/images/peoples/multanov/main.jpg");
-const multanovPortrait = placed(multanovPortraitFile, "/images/peoples/multanov/1.jpg");
 const podchuvalovCover = placed(podchuvalovCoverFile, "/images/peoples/podchuvalov/main.jpg");
 
 export type PhotoPerson = {
@@ -23,7 +22,7 @@ export type PhotoPerson = {
   quote: ReactNode;
   quoteBy: ReactNode;
   middle: ReactNode;
-  portrait?: PlacedImage;
+  portrait?: StaticImageData;
   portraitAlt?: string;
   portraitClassName?: string;
   closing?: ReactNode;
@@ -68,7 +67,7 @@ export const photoPeople: PhotoPerson[] = [
         &nbsp;&mdash; говорит молодой энергетик.
       </>
     ),
-    portrait: lavruhinPortrait,
+    portrait: lavruhinPortraitFile,
     portraitAlt: "Захар Лаврухин у щита управления", closing: ( <> Тем, кто только выбирает профессию, Захар советует не&nbsp;бояться пробовать новое. Сам, в&nbsp;свободное время, он&nbsp;осваивает нотную грамоту и&nbsp;учится играть на&nbsp;электрической бас-гитаре. Чем не&nbsp;увлечение для электромонтера?
       </>
     ),
@@ -87,7 +86,7 @@ export const photoPeople: PhotoPerson[] = [
     ), quoteBy: <>&nbsp;&mdash; говорит Алексей.</>, middle: ( <> Освоиться на&nbsp;производстве помогли коллеги. Они делились опытом, поддерживали и&nbsp;объясняли тонкости профессии. А&nbsp;преодолеть боязнь высоты Алексею помогли организованные на&nbsp;предприятии тренинги.
       </>
     ),
-    portrait: multanovPortrait,
+    portrait: multanovPortraitFile,
     portraitAlt: "Алексей Мултанов с инструментом у электродвигателя",
     portraitClassName: "object-cover object-top", closing: ( <> Теперь выезды на&nbsp;месторождения, осмотры, ремонт и&nbsp;монтаж электрооборудования стали привычны. Но&nbsp;бывают и&nbsp;необычные моменты. Среди запомнившихся&nbsp;&mdash; командировка за&nbsp;Полярный круг, где удивила природа&nbsp;&mdash; бескрайняя тундра и&nbsp;полное отсутствие деревьев. Профессия энергетика научила Алексея большей ответственности, особому вниманию к&nbsp;безопасности, а&nbsp;еще дала новые возможности.
       </>

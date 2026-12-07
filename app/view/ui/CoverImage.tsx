@@ -1,13 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
-import { coverFocus, coverSrc, snapAspectKey, type PlacedImage } from "@/app/model/coverCrop";
+import { coverFocus, coverSrc, snapAspectKey, type PlacedImage } from "@/app/shared/coverCrop";
 
 export function CoverImage({
   image,
   alt,
   className = "object-cover",
   frameClassName,
+  sizes = "100vw",
   narrowRight = 0,
 }: {
   image: PlacedImage;
@@ -47,11 +49,16 @@ export function CoverImage({
   return (
     <div className={frameClassName} ref={frame}>
       {box ? (
-        <img
+        <Image
           src={coverSrc(image.file, box.aspect, focus.x, focus.y)}
           alt={alt}
-          className={`absolute inset-0 h-full w-full ${className}`}
+          fill
+          sizes={sizes}
+          className={className}
           style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+          {...(image.blurDataURL
+            ? { placeholder: "blur" as const, blurDataURL: image.blurDataURL }
+            : {})}
         />
       ) : image.blurDataURL ? (
         <img alt="" aria-hidden src={image.blurDataURL} className={`absolute inset-0 h-full w-full ${className}`} />

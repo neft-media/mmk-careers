@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { COVER_ASPECTS, COVER_SOURCES, coverCrop, coverSrc, coverVariant } from "../app/model/coverCrop.ts";
+import { COVER_ASPECTS, COVER_SOURCES, coverCrop, coverSrc, coverVariant } from "../app/shared/coverCrop.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "public", "covers");
