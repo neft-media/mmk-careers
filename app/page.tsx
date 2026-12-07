@@ -1,69 +1,39 @@
-import Image from "next/image";
+import { people } from "@/app/model/people/people";
+import { Closing } from "@/app/view/sections/Closing";
+import { Hero } from "@/app/view/sections/Hero";
+import { NoPhotoSection } from "@/app/view/sections/NoPhotoSection";
+import { PartnershipSection } from "@/app/view/sections/PartnershipSection";
+import { PercentSection } from "@/app/view/sections/PercentSection";
+import { PersonPhotoSection } from "@/app/view/sections/PersonPhotoSection";
+import { Prose } from "@/app/view/sections/Prose";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="flex flex-col gap-[clamp(80px,10.4vw,200px)] bg-white">
+      <Hero />
+      <Prose className="text-air">
+        <p>
+          Добыча нефти&nbsp;&mdash; задача со&nbsp;множеством слагаемых: от&nbsp;геологоразведки до&nbsp;строительства скважин и&nbsp;трубопроводов. И&nbsp;ни&nbsp;один промысел не&nbsp;работает без надежного энергоснабжения. Десятки объектов на&nbsp;месторождениях Ямала, Югры, в&nbsp;Тюменской, Томской, Омской, Оренбургской областях, Якутии обеспечивают теплом и&nbsp;электричеством специалисты &laquo;Газпромнефть Энергосистем&raquo;. На&nbsp;нем работают более трех тысяч человек.
+        </p>
+        <p>
+          Многие сотрудники&nbsp;&mdash; недавние выпускники профильных учебных заведений, с&nbsp;которыми сотрудничает предприятие. Одно из&nbsp;них&nbsp;&mdash; Муравленковский многопрофильный колледж. Студенты проходят стажировку и&nbsp;практику на&nbsp;производственных объектах предприятия, а&nbsp;лучшие выпускники присоединяются к&nbsp;команде. Так они получают востребованную профессию и&nbsp;уверенность в&nbsp;будущем.
+        </p>
+      </Prose>
+      <PercentSection />
+      <Prose className="text-air-tall">
+        <p>
+          Как выглядит такая работа на&nbsp;практике? Почему молодые специалисты стремятся в&nbsp;энергетику, чему учатся у&nbsp;старших коллег и&nbsp;какие возможности видят для дальнейшего развития? Чтобы получить ответы на&nbsp;вопросы, NEFT поговорила с&nbsp;четырьмя электромонтерами из&nbsp;Муравленко (ЯНАО), а&nbsp;также представителями предприятия и&nbsp;колледжа, который готовит кадры для отрасли.
+        </p>
+      </Prose>
+      {people.map((person) =>
+        person.kind === "photo" ? (
+          <PersonPhotoSection key={person.id} {...person} />
+        ) : (
+          <NoPhotoSection key={person.id} {...person} />
+        ),
+      )}
+      <PartnershipSection />
+      <Closing />
+    </main>
   );
 }

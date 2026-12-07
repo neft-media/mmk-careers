@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-gpn: var(--font-gpn-family), sans-serif;
+  --font-gpn-condensed: var(--font-gpn-condensed-family), sans-serif;
+  --animate-hero-title: hero-title-in 1.1s ease both;
+  --animate-hero-lead: hero-lead-in 0.9s ease 0.85s both;
+
+  /* 375px → 1440px, дальше размер стоит на максимуме */
+  --text-body: clamp(18px, calc(1.1268vw + 13.7746px), 30px);
+  --text-role: clamp(16px, calc(0.3756vw + 14.5915px), 20px);
+  --text-lead: clamp(22px, calc(2.1596vw + 13.9014px), 45px);
+  --text-name: clamp(40px, calc(3.2864vw + 27.6761px), 75px);
+  --text-title: clamp(48px, calc(6.7606vw + 22.6479px), 120px);
+  --text-hero: clamp(40px, calc(7.5117vw + 11.831px), 120px);
+  --text-figure: clamp(72px, calc(13.4628vw + 21.5113px), 280px);
+  --text-marquee: clamp(120px, calc(18.123vw + 52.039px), 400px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes hero-title-in {
+  from {
+    opacity: 0;
+    filter: blur(0.08em);
+    transform: translateY(0.22em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
   }
 }
 
+@keyframes hero-lead-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html {
+  background: #fff;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-gpn);
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  .text-air {
+    padding-top: 53px;
+    padding-bottom: 53px;
+  }
+
+  .text-air-tall {
+    padding-top: 53px;
+    padding-bottom: 107px;
+  }
 }
