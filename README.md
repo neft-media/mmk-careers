@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Муравленковский колледж
 
-## Getting Started
+Лонгрид NEFT о том, как выпускники Муравленковского многопрофильного колледжа начинают работу электромонтерами в «Газпромнефть Энергосистемы».
 
-First, run the development server:
+Сайт собирается в статику: HTML, CSS, JS и фотографии. Отдельного сервера Next после сборки нет.
+
+## Запуск
+
+Нужен Node.js 22 или новее.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт откроется на [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Перед запуском скрипт `scripts/build-covers.mjs` нарезает портреты из `public/images/peoples` и кладёт кадры в `public/covers`. Эту папку не нужно коммитить: она создаётся заново. Предупреждение Node про `type: module` на этом шаге можно не исправлять, сборка от него не ломается.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Сборка
 
-## Learn More
+```bash
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+Готовый сайт лежит в папке `out`. Её и нужно копировать на хостинг: внутри `index.html`, стили и скрипты в `_next`, фотографии в `images` и `covers`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run start` с этой сборкой не работает. Посмотреть результат локально:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npx serve@latest out
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Открывать `index.html` двойным щелчком с диска не стоит: часть скриптов не загрузится. Файлы должны отдаваться веб-сервером.
