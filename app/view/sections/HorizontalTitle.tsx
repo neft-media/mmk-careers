@@ -111,7 +111,7 @@ export function HorizontalTitle({
   const rowRef = useRef<HTMLDivElement>(null);
   const layoutTick = useMotionValue(0);
   const { scrollYProgress } = useScroll({
-    target: trackRef,
+    target: reduce ? undefined : trackRef,
     offset: ["start end", "end start"],
   });
   const progress = useTransform([scrollYProgress, layoutTick], ([value]) => Number(value));
@@ -122,7 +122,8 @@ export function HorizontalTitle({
     const viewH = window.innerHeight;
     const top = trackRef.current?.getBoundingClientRect().top ?? viewH;
     if (width === 0 || viewW === 0) return viewW;
-    const moved = Math.min(width + viewW, Math.max(0, viewH - top));
+    const lead = Math.round(Math.min(88, Math.max(48, viewH * 0.07)));
+    const moved = Math.min(width + viewW, Math.max(0, viewH - top - lead));
     return viewW - moved;
   });
 
@@ -138,7 +139,9 @@ export function HorizontalTitle({
       const width = row?.scrollWidth ?? 0;
       const titleH = row?.offsetHeight ?? 0;
       if (!track || width === 0) return;
-      track.style.height = `${width + viewW}px`;
+      const lead = Math.round(Math.min(88, Math.max(48, viewH * 0.07)));
+      track.style.height = `${width + viewW + lead}px`;
+      track.style.paddingTop = `${lead}px`;
       if (pinRef.current) pinRef.current.style.top = `${Math.max(0, (viewH - titleH) / 2)}px`;
       layoutTick.set(layoutTick.get() + 1);
     };

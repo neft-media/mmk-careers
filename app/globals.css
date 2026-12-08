@@ -82,8 +82,31 @@
   transition-delay: 0.74s;
 }
 
+.story-piece {
+  opacity: 0;
+  transform: translateY(0.55em);
+  filter: blur(12px);
+  transition:
+    opacity 1.05s ease,
+    transform 1.05s ease,
+    filter 1.05s ease;
+}
+
+.story-piece-on {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .story-reveal > * > * {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  .story-piece {
     opacity: 1;
     filter: none;
     transform: none;
@@ -102,10 +125,20 @@ body {
   overflow-x: clip;
 }
 
+/* Блок без секции снизу: низ включает промежуток страницы, чтобы сумма совпала с text-air. */
+.air-match {
+  padding-bottom: clamp(80px, 10.4vw, 200px);
+}
+
 @media (max-width: 768px) {
   .text-air {
     padding-top: 53px;
     padding-bottom: 53px;
+  }
+
+  .air-match {
+    padding-top: 53px;
+    padding-bottom: calc(53px + clamp(80px, 10.4vw, 200px));
   }
 
   .text-air-tall {

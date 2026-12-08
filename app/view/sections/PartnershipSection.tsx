@@ -7,6 +7,7 @@ const shishkina = placed(shishkinaFile, "/images/peoples/shishkina.jpg");
 import QuoteIcon from "@/public/icons/quote.svg";
 import { PhotoStorySection } from "@/app/view/sections/PhotoStorySection";
 import { GrowTitle } from "@/app/view/ui/GrowTitle";
+import { StoryPiece } from "@/app/view/ui/Story";
 import { Prose } from "@/app/view/sections/Prose";
 import type { ReactNode } from "react";
 
@@ -26,19 +27,27 @@ function SpeakerStory({
 }) {
   return (
     <div className="flex flex-col gap-[clamp(28px,3.125vw,60px)] py-[clamp(48px,5.2vw,100px)] text-white">
-      <header className={`${pad} flex flex-col gap-[5px]`}>
-        <h3 className="font-gpn-condensed text-name leading-none uppercase">
-          {name}
-        </h3>
-        <p className="max-w-[520px] text-role leading-[1.2]">{role}</p>
-      </header>
-      <blockquote
-        className={`${pad} flex flex-col gap-[20px] border-y border-white/40 py-[clamp(24px,2.08vw,40px)]`}
-      >
-        <QuoteIcon aria-hidden className="h-auto w-[48.3114px] shrink-0 fill-current text-white/40" />
-        <div className={`${body} italic`}>{quote}</div>
-      </blockquote>
-      {children ? <div className={`${pad} ${body}`}>{children}</div> : null}
+      <StoryPiece>
+        <header className={`${pad} flex flex-col gap-[5px]`}>
+          <h3 className="font-gpn-condensed text-name leading-none uppercase">
+            {name}
+          </h3>
+          <p className="max-w-[520px] text-role leading-[1.2]">{role}</p>
+        </header>
+      </StoryPiece>
+      <StoryPiece>
+        <blockquote
+          className={`${pad} flex flex-col gap-[20px] border-y border-white/40 py-[clamp(24px,2.08vw,40px)]`}
+        >
+          <QuoteIcon aria-hidden className="h-auto w-[48.3114px] shrink-0 fill-current text-white/40" />
+          <div className={`${body} italic`}>{quote}</div>
+        </blockquote>
+      </StoryPiece>
+      {children ? (
+        <StoryPiece>
+          <div className={`${pad} ${body}`}>{children}</div>
+        </StoryPiece>
+      ) : null}
     </div>
   );
 }
@@ -46,7 +55,7 @@ function SpeakerStory({
 export function PartnershipSection() {
   return (
     <div>
-      <section className="text-air-tall flex flex-col gap-[clamp(28px,3.125vw,60px)] min-[769px]:pb-[clamp(80px,10.4vw,200px)]">
+      <section className="air-match flex flex-col gap-[clamp(28px,3.125vw,60px)]">
         <GrowTitle>Кадры для отрасли</GrowTitle>
         <Prose>
           <p>

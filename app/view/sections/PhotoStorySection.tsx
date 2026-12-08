@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { PlacedImage } from "@/app/shared/coverCrop";
 import { CoverImage } from "@/app/view/ui/CoverImage";
 import { HorizontalTitle, TitlePhrase } from "@/app/view/sections/HorizontalTitle";
@@ -12,11 +12,6 @@ import { getLenis } from "@/app/shared/lenis";
 
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
 const REWIND_EASE = [0.45, 0, 0.2, 1] as const;
-const STORY_REVEAL_DELAY_MS = 320;
-
-function storyRevealClass(on: boolean) {
-  return on ? "story-reveal story-reveal-on" : "story-reveal";
-}
 
 function MobilePhotoStory({
   cover,
@@ -41,7 +36,7 @@ function MobilePhotoStory({
   const storyRef = useRef<HTMLDivElement>(null);
   const layoutTick = useMotionValue(0);
   const { scrollYProgress } = useScroll({
-    target: trackRef,
+    target: reduce ? undefined : trackRef,
     offset: ["start start", "end end"],
   });
 
@@ -70,8 +65,6 @@ function MobilePhotoStory({
     return -Math.min(storyTravel, Math.max(0, scrolled - rise));
   });
 
-  const [ink, setInk] = useState(false);
-
   useLayoutEffect(() => {
     const apply = () => {
       const { viewH, total } = measure();
@@ -88,20 +81,6 @@ function MobilePhotoStory({
       window.removeEventListener("resize", apply);
     };
   }, [layoutTick]);
-
-  useEffect(() => {
-    let frame = 0;
-    const turnOn = (value: number) => {
-      const { rise, total } = measure();
-      if (rise > 0 && total * value > rise * 0.18) setInk(true);
-    };
-    frame = requestAnimationFrame(() => turnOn(scrollYProgress.get()));
-    const unsubscribe = scrollYProgress.on("change", turnOn);
-    return () => {
-      cancelAnimationFrame(frame);
-      unsubscribe();
-    };
-  }, [scrollYProgress]);
 
   if (reduce) {
     return (
@@ -139,7 +118,7 @@ function MobilePhotoStory({
             className={`absolute inset-x-0 bottom-0 overflow-hidden ${panelClassName}`}
             style={{ y: panelY, height: panelHeight }}
           >
-            <motion.div ref={storyRef} className={storyRevealClass(ink)} style={{ y: storyY }}>
+            <motion.div ref={storyRef} style={{ y: storyY }}>
               {story}
             </motion.div>
           </motion.div>
@@ -167,22 +146,7 @@ function AdaptivePhotoStack({
   story: ReactNode;
 }) {
   const reduce = useReducedMotion();
-  const copyRef = useRef<HTMLDivElement>(null);
-  const [ink, setInk] = useState(false);
   const hidden = wipeFrom === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
-
-  useEffect(() => {
-    const node = copyRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setInk(true);
-      },
-      { threshold: 0 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section>
@@ -210,9 +174,7 @@ function AdaptivePhotoStack({
           />
         </motion.div>
       </motion.div>
-      <div ref={copyRef} className={panelClassName}>
-        <div className={storyRevealClass(ink)}>{story}</div>
-      </div>
+      <div className={panelClassName}>{story}</div>
     </section>
   );
 }
@@ -232,20 +194,6 @@ function StaticPhotoSplit({
   panelClassName: string;
   story: ReactNode;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [ink, setInk] = useState(false);
-
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInk(entry.isIntersecting && entry.intersectionRatio >= 0.25),
-      { threshold: [0, 0.25, 0.5] },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   const photo = (
     <div className="relative min-h-svh">
       <Image
@@ -259,13 +207,11 @@ function StaticPhotoSplit({
     </div>
   );
   const copy = (
-    <div className={`min-h-svh ${panelClassName}`}>
-      <div className={storyRevealClass(ink)}>{story}</div>
-    </div>
+    <div className={`min-h-svh ${panelClassName}`}>{story}</div>
   );
 
   return (
-    <section ref={sectionRef} className="grid grid-cols-2 items-stretch">
+    <section className="grid grid-cols-2 items-stretch">
       {panelFrom === "left" ? copy : photo}
       {panelFrom === "left" ? photo : copy}
     </section>
@@ -307,9 +253,9 @@ export function PhotoStorySection({
   const layoutTick = useMotionValue(0);
   const panel = useMotionValue(coverWipe ? 0 : 1);
   const wipe = useMotionValue(coverWipe ? 0 : 1);
-  const [ink, setInk] = useState(false);
+  const scrollActive = desktop && coverWipe;
   const { scrollYProgress } = useScroll({
-    target: trackRef,
+    target: scrollActive ? trackRef : undefined,
     offset: ["start start", "end end"],
   });
 
@@ -390,18 +336,6 @@ export function PhotoStorySection({
   });
 
   useEffect(() => {
-    if (!desktop || coverWipe || window.matchMedia("(max-width: 1023px)").matches) return;
-    const node = stickyRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInk(entry.isIntersecting && entry.intersectionRatio >= 0.35),
-      { threshold: [0, 0.35, 0.6] },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [coverWipe, desktop]);
-
-  useEffect(() => {
     if (!desktop || !coverWipe || window.matchMedia("(max-width: 1023px)").matches) return;
     type Phase = "scroll" | "wipe" | "finish" | "done" | "rewind";
     const scrolledAt = (progress: number) => measure().total * progress;
@@ -413,13 +347,6 @@ export function PhotoStorySection({
     let wipeControls: { stop: () => void } | null = null;
     let panelControls: { stop: () => void } | null = null;
     let releaseScroll: (() => void) | null = null;
-    let revealTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const clearRevealTimer = () => {
-      if (!revealTimer) return;
-      clearTimeout(revealTimer);
-      revealTimer = null;
-    };
 
     const stopAll = () => {
       token += 1;
@@ -427,7 +354,6 @@ export function PhotoStorySection({
       panelControls?.stop();
       wipeControls = null;
       panelControls = null;
-      clearRevealTimer();
     };
 
     const holdScroll = () => {
@@ -459,8 +385,6 @@ export function PhotoStorySection({
       phase = "wipe";
       wipe.set(0);
       panel.set(0);
-      setInk(false);
-      clearRevealTimer();
       stopAll();
       const id = token;
       let panelStarted = false;
@@ -470,11 +394,6 @@ export function PhotoStorySection({
         if (id !== token) return;
         panelStarted = true;
         phase = "finish";
-        clearRevealTimer();
-        revealTimer = setTimeout(() => {
-          if (phase === "rewind" || phase === "scroll") return;
-          setInk(true);
-        }, STORY_REVEAL_DELAY_MS);
         panelControls?.stop();
         panelControls = animate(panel, 1, {
           duration: 0.7,
@@ -507,8 +426,6 @@ export function PhotoStorySection({
       if (phase === "rewind" || phase === "scroll") return;
       const from = phase;
       phase = "rewind";
-      setInk(false);
-      clearRevealTimer();
       holdScroll();
       stopAll();
       const id = token;
@@ -560,15 +477,12 @@ export function PhotoStorySection({
       });
     };
 
-    let revealFrame = 0;
     if (phase === "done") {
       panel.set(1);
       wipe.set(1);
-      revealFrame = requestAnimationFrame(() => setInk(true));
     } else {
       panel.set(0);
       wipe.set(0);
-      revealFrame = requestAnimationFrame(() => setInk(false));
     }
 
     const unsub = scrollYProgress.on("change", (progress) => {
@@ -588,7 +502,6 @@ export function PhotoStorySection({
     });
 
     return () => {
-      cancelAnimationFrame(revealFrame);
       stopAll();
       releaseScroll?.();
       unsub();
@@ -699,11 +612,7 @@ export function PhotoStorySection({
               className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
-              <motion.div
-                ref={storyRef}
-                className={storyRevealClass(ink)}
-                style={{ y }}
-              >
+              <motion.div ref={storyRef} style={{ y }}>
                 {story}
               </motion.div>
             </motion.div>
@@ -721,11 +630,7 @@ export function PhotoStorySection({
               className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
-              <motion.div
-                ref={storyRef}
-                className={storyRevealClass(ink)}
-                style={{ y }}
-              >
+              <motion.div ref={storyRef} style={{ y }}>
                 {story}
               </motion.div>
             </motion.div>

@@ -3,7 +3,7 @@ import { Prose } from "@/app/view/sections/Prose";
 
 export function Closing() {
   return (
-    <section className="text-air-tall flex flex-col gap-[clamp(28px,3.125vw,60px)] min-[769px]:pb-[clamp(80px,10.4vw,200px)]">
+    <section className="air-match flex flex-col gap-[clamp(28px,3.125vw,60px)]">
       <GrowTitle>Верный выбор</GrowTitle>
       <Prose>
         <p>

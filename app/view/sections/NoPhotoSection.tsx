@@ -188,11 +188,11 @@ export function NoPhotoSection(person: PlainPerson) {
   const [storyOn, setStoryOn] = useState(false);
   const push = useMotionValue(0);
   const { scrollYProgress } = useScroll({
-    target: trackRef,
+    target: showFull ? trackRef : undefined,
     offset: ["start start", "end end"],
   });
   const { scrollYProgress: titleEnter } = useScroll({
-    target: trackRef,
+    target: showFull ? trackRef : undefined,
     offset: ["start end", "end end"],
   });
 
@@ -226,7 +226,8 @@ export function NoPhotoSection(person: PlainPerson) {
     const { viewW, viewH, titleW } = measure();
     const top = trackRef.current?.getBoundingClientRect().top ?? viewH;
     if (titleW === 0 || viewW === 0) return viewW;
-    const moved = Math.min(titleW, Math.max(0, viewH - top));
+    const lead = Math.round(Math.min(88, Math.max(48, viewH * 0.07)));
+    const moved = Math.min(titleW, Math.max(0, viewH - top - lead));
     return viewW - moved;
   });
   const frameWidth = useTransform(layoutTick, () => `${stickyRef.current?.clientWidth ?? 0}px`);
@@ -481,9 +482,13 @@ export function NoPhotoSection(person: PlainPerson) {
       const { viewH, titleW, total } = measure();
       const titleH = titleRef.current?.offsetHeight ?? 0;
       const stickTop = Math.max(0, (viewH - titleH) / 2);
-      const titleTrack = person.blockTitle || titleW === 0 ? 0 : stickTop + titleH + Math.max(0, titleW - viewH);
+      const titleLead = Math.round(Math.min(88, Math.max(48, viewH * 0.07)));
+      const titleTrack = person.blockTitle || titleW === 0 ? 0 : titleLead + stickTop + titleH + Math.max(0, titleW - viewH);
       if (trackRef.current && viewH > 0) trackRef.current.style.height = `${viewH + total}px`;
-      if (titleTrackRef.current) titleTrackRef.current.style.height = `${titleTrack}px`;
+      if (titleTrackRef.current) {
+        titleTrackRef.current.style.height = `${titleTrack}px`;
+        titleTrackRef.current.style.paddingTop = `${titleLead}px`;
+      }
       if (titlePinRef.current) titlePinRef.current.style.top = `${stickTop}px`;
       if (stickyRef.current) stickyRef.current.style.marginTop = `${-titleTrack}px`;
       layoutTick.set(layoutTick.get() + 1);
