@@ -43,8 +43,8 @@ export function Hero() {
         <h1 className="max-w-[1815px] font-gpn-condensed text-hero leading-none uppercase motion-safe:animate-hero-title">
           Современные технологии и&nbsp;уверенность в&nbsp;будущем
         </h1>
-        <div className="flex min-h-0 w-full flex-1 items-center justify-end min-[1100px]:hidden">
-          <Logo aria-hidden className="h-auto max-h-full w-[min(78%,440px)]" />
+        <div className="flex min-h-0 w-full flex-1 items-center min-[1100px]:hidden">
+          <Logo aria-hidden className="aspect-[899/466] h-auto w-full" />
         </div>
         <p className="max-w-[800px] text-lead leading-none motion-safe:animate-hero-lead">
           Как молодые электромонтеры начинают карьеру в&nbsp;нефтяной отрасли
