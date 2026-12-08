@@ -8,10 +8,10 @@ const START_Y = 0.5;
 const REVEAL_TRAVEL = 0.28;
 
 function letterProgress(letter: HTMLElement | null, row: HTMLElement | null) {
-  if (!letter || !row) return 1;
+  if (!letter || !row) return 0;
   const viewW = letter.ownerDocument.defaultView?.innerWidth ?? 0;
   const rowWidth = row.scrollWidth;
-  if (viewW === 0 || rowWidth === 0) return 1;
+  if (viewW === 0 || rowWidth === 0) return 0;
   const left = letter.getBoundingClientRect().left;
   const offset = left - row.getBoundingClientRect().left;
   const finalLeft = offset + (viewW - rowWidth);
@@ -28,19 +28,24 @@ function ScrollLetter({
   fromTop,
   progress,
   rowRef,
+  layoutTick,
 }: {
   char: string;
   fromTop: boolean;
   progress: MotionValue<number>;
   rowRef: RefObject<HTMLElement | null>;
+  layoutTick: MotionValue<number>;
 }) {
   const letterRef = useRef<HTMLSpanElement>(null);
+  const settled = useMotionValue(0);
   const from = fromTop ? -START_Y : START_Y;
-  const y = useTransform(progress, () => {
-    const reveal = letterProgress(letterRef.current, rowRef.current);
-    return `${from * (1 - reveal)}em`;
-  });
-  const opacity = useTransform(progress, () => letterProgress(letterRef.current, rowRef.current));
+  const pose = () => letterProgress(letterRef.current, rowRef.current);
+  const y = useTransform([progress, layoutTick, settled], () => `${from * (1 - pose())}em`);
+  const opacity = useTransform([progress, layoutTick, settled], () => pose());
+
+  useLayoutEffect(() => {
+    settled.set(settled.get() + 1);
+  }, [settled]);
 
   return (
     <motion.span ref={letterRef} aria-hidden className="inline-block" style={{ y, opacity }}>
@@ -53,12 +58,14 @@ export function TitlePhrase({
   text,
   progress,
   rowRef,
+  layoutTick,
   titleRef,
   inset = "screen",
 }: {
   text: string;
   progress: MotionValue<number>;
   rowRef: RefObject<HTMLElement | null>;
+  layoutTick: MotionValue<number>;
   titleRef?: RefObject<HTMLHeadingElement | null>;
   inset?: "screen" | "container";
 }) {
@@ -83,6 +90,7 @@ export function TitlePhrase({
             fromTop={letterIndex % 2 === 0}
             progress={progress}
             rowRef={rowRef}
+            layoutTick={layoutTick}
           />
         );
       })}
@@ -158,7 +166,7 @@ export function HorizontalTitle({
       <div ref={trackRef} className="relative min-h-svh">
         <div className="sticky top-0 flex h-svh w-full items-center overflow-hidden bg-white">
           <motion.div ref={rowRef} className="flex w-max items-center" style={{ x }}>
-            <TitlePhrase text={text} progress={progress} rowRef={rowRef} inset="container" />
+            <TitlePhrase text={text} progress={progress} rowRef={rowRef} layoutTick={layoutTick} inset="container" />
           </motion.div>
         </div>
       </div>

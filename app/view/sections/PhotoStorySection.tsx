@@ -313,7 +313,7 @@ export function PhotoStorySection({
             </motion.div>
           ) : null}
           {title ? (
-            <TitlePhrase text={title} progress={letterClock} rowRef={rowRef} titleRef={titleRef} />
+            <TitlePhrase text={title} progress={letterClock} rowRef={rowRef} layoutTick={layoutTick} titleRef={titleRef} />
           ) : null}
           <motion.div
             aria-hidden

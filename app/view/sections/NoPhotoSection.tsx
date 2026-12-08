@@ -305,7 +305,7 @@ export function NoPhotoSection(person: PlainPerson) {
     >
       <div ref={stickyRef} className="sticky top-0 h-svh w-full overflow-hidden bg-white">
         <motion.div ref={rowRef} className="absolute top-0 left-0 z-10 flex h-svh w-max items-center" style={{ x }}>
-          <TitlePhrase text={title} progress={letterClock} rowRef={rowRef} titleRef={titleRef} />
+          <TitlePhrase text={title} progress={letterClock} rowRef={rowRef} layoutTick={layoutTick} titleRef={titleRef} />
         </motion.div>
         <div className="absolute inset-0 z-20 flex">
           <motion.aside
