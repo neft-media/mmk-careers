@@ -54,18 +54,24 @@ export function TitlePhrase({
   progress,
   rowRef,
   titleRef,
+  inset = "screen",
 }: {
   text: string;
   progress: MotionValue<number>;
   rowRef: RefObject<HTMLElement | null>;
   titleRef?: RefObject<HTMLHeadingElement | null>;
+  inset?: "screen" | "container";
 }) {
   const letters = Array.from(text);
+  const pad =
+    inset === "container"
+      ? "pr-[clamp(120px,18vw,360px)] pl-6"
+      : "pr-[clamp(120px,18vw,360px)] pl-[clamp(24px,17.45vw,335px)]";
 
   return (
     <h2
       ref={titleRef}
-      className="flex shrink-0 items-center self-center pr-[clamp(120px,18vw,360px)] pl-[clamp(24px,17.45vw,335px)] font-gpn-condensed text-marquee leading-none whitespace-nowrap text-[#0070ba]"
+      className={`flex shrink-0 items-center self-center font-gpn-condensed text-marquee leading-none whitespace-nowrap text-[#0070ba] ${pad}`}
     >
       <span className="sr-only">{text}</span>
       {letters.map((char, index) => {
@@ -138,7 +144,7 @@ export function HorizontalTitle({
   if (reduce) {
     return (
       <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-        <div className="flex min-h-svh items-center overflow-hidden px-[clamp(24px,17.45vw,335px)]">
+        <div className="flex min-h-svh items-center overflow-hidden px-6">
           <h2 className="font-gpn-condensed text-marquee leading-none text-[#0070ba]">
             {text}
           </h2>
@@ -152,7 +158,7 @@ export function HorizontalTitle({
       <div ref={trackRef} className="relative min-h-svh">
         <div className="sticky top-0 flex h-svh w-full items-center overflow-hidden bg-white">
           <motion.div ref={rowRef} className="flex w-max items-center" style={{ x }}>
-            <TitlePhrase text={text} progress={progress} rowRef={rowRef} />
+            <TitlePhrase text={text} progress={progress} rowRef={rowRef} inset="container" />
           </motion.div>
         </div>
       </div>
