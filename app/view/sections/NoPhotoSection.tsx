@@ -511,9 +511,9 @@ export function NoPhotoSection(person: PlainPerson) {
   }, [layoutTick, showFull, title]);
 
   const adaptiveBlock = person.blockTitle ? (
-    <div className="min-[1024px]:hidden bg-[#0070ba]">
+    <div className="min-[1024px]:hidden bg-white">
       <section className="flex h-[50svh] shrink-0 items-center justify-center">
-        <GrowTitle className="px-0 text-center text-white min-[769px]:px-6 min-[1200px]:px-0">
+        <GrowTitle className="px-0 text-center text-[#0070ba] min-[769px]:px-6 min-[1200px]:px-0">
           {title}
         </GrowTitle>
       </section>
@@ -559,10 +559,10 @@ export function NoPhotoSection(person: PlainPerson) {
           {person.blockTitle ? (
             <>
             <motion.div
-              className="absolute inset-0 flex items-center justify-center bg-[#0070ba]"
+              className="absolute inset-0 flex items-center justify-center bg-white"
               style={{ width: frameWidth, clipPath: titleClip }}
             >
-              <GrowTitle className="px-0 text-center text-white min-[769px]:px-6 min-[1200px]:px-0">
+              <GrowTitle className="px-0 text-center text-[#0070ba] min-[769px]:px-6 min-[1200px]:px-0">
                 {title}
               </GrowTitle>
             </motion.div>
@@ -576,10 +576,10 @@ export function NoPhotoSection(person: PlainPerson) {
                 </motion.div>
               </motion.div>
               <motion.div
-                className={`h-svh shrink-0 overflow-hidden bg-[#e65907] text-white ${storyRevealClass(storyOn)}`}
+                className={`relative h-svh shrink-0 overflow-hidden bg-[#e65907] text-white ${storyRevealClass(storyOn)}`}
                 style={{ width: orangeColumn }}
               >
-                <motion.div ref={storyRef} className={`${column} h-svh`} style={{ width: orangeColumn, y }}>
+                <motion.div ref={storyRef} className={`${column} absolute top-0 left-0 min-h-svh`} style={{ width: orangeColumn, y }}>
                   <Story paragraphs={person.paragraphs} footerQuote={person.footerQuote} footerBy={person.footerBy} />
                 </motion.div>
               </motion.div>

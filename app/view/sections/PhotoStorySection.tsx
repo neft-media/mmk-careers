@@ -214,8 +214,48 @@ function StaticPhotoSplit({
   panelClassName: string;
   story: ReactNode;
 }) {
+  const trackRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
+  const layoutTick = useMotionValue(0);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
+
+  const measure = () => {
+    const viewH = stickyRef.current?.clientHeight || (typeof window === "undefined" ? 0 : window.innerHeight);
+    const storyH = storyRef.current?.offsetHeight ?? 0;
+    const storyTravel = Math.max(0, storyH - viewH);
+    return { viewH, storyTravel };
+  };
+
+  const y = useTransform([scrollYProgress, layoutTick], () => {
+    const { storyTravel } = measure();
+    const top = trackRef.current?.getBoundingClientRect().top ?? 0;
+    const scrolled = Math.max(0, -top);
+    return -Math.min(storyTravel, scrolled);
+  });
+
+  useLayoutEffect(() => {
+    const apply = () => {
+      const { viewH, storyTravel } = measure();
+      if (trackRef.current && viewH > 0) trackRef.current.style.height = `${viewH + storyTravel}px`;
+      layoutTick.set(layoutTick.get() + 1);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    if (storyRef.current) observer.observe(storyRef.current);
+    window.addEventListener("resize", apply);
+    document.fonts?.ready.then(apply).catch(() => undefined);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, [layoutTick]);
+
   const photo = (
-    <div className="relative min-h-lvh">
+    <div className="relative h-full min-h-0 overflow-hidden">
       <Image
         src={cover}
         alt={coverAlt}
@@ -227,13 +267,19 @@ function StaticPhotoSplit({
     </div>
   );
   const copy = (
-    <div className={`min-h-lvh ${panelClassName}`}>{story}</div>
+    <div className={`relative h-full min-h-0 overflow-hidden ${panelClassName}`}>
+      <motion.div ref={storyRef} className="absolute inset-x-0 top-0 min-h-full" style={{ y }}>
+        {story}
+      </motion.div>
+    </div>
   );
 
   return (
-    <section className="grid grid-cols-2 items-stretch">
-      {panelFrom === "left" ? copy : photo}
-      {panelFrom === "left" ? photo : copy}
+    <section ref={trackRef} className="relative min-h-lvh">
+      <div ref={stickyRef} className="sticky top-0 grid h-lvh grid-cols-2 overflow-hidden">
+        {panelFrom === "left" ? copy : photo}
+        {panelFrom === "left" ? photo : copy}
+      </div>
     </section>
   );
 }

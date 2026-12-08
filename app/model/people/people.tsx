@@ -123,6 +123,7 @@ export const plainPeople: PlainPerson[] = [
       </Fragment>,
     ],
     blockTitle: true,
+    pullUp: true,
   },
 ];
 

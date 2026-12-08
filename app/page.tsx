@@ -29,15 +29,17 @@ export default function Home() {
       </Prose>
       {people.map((person, index) => {
         const previous = people[index - 1];
-        const flushWithPrevious = person.kind === "photo" && previous?.kind === "photo";
+        const flushWithPhoto = person.kind === "photo" && previous?.kind === "photo";
+        const flushWithPlain = person.kind === "photo" && previous?.kind === "plain";
+        const lightTitle = person.id === "podchuvalov";
         if (person.kind === "photo") {
           return (
             <div
               key={person.id}
-              className={`relative ${flushWithPrevious ? "min-[1024px]:-mt-[clamp(80px,10.4vw,200px)]" : ""}`}
+              className={`relative ${flushWithPhoto ? "min-[1024px]:-mt-[clamp(80px,10.4vw,200px)]" : ""} ${flushWithPlain ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}
             >
-              <section className="flex h-[50lvh] shrink-0 items-center justify-center bg-[#0070ba] min-[1024px]:sticky min-[1024px]:top-0 min-[1024px]:z-0 min-[1024px]:h-auto min-[1024px]:min-h-screen">
-                <GrowTitle className="px-0 text-center text-white min-[769px]:px-6 min-[1200px]:px-0">
+              <section className={`flex h-[50lvh] shrink-0 items-center justify-center ${lightTitle ? "bg-white" : "bg-[#0070ba]"} min-[1024px]:sticky min-[1024px]:top-0 min-[1024px]:z-0 min-[1024px]:h-auto min-[1024px]:min-h-screen`}>
+                <GrowTitle className={`px-0 text-center ${lightTitle ? "text-[#0070ba]" : "text-white"} min-[769px]:px-6 min-[1200px]:px-0`}>
                   {person.title}
                 </GrowTitle>
               </section>
