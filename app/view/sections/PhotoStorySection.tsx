@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { PlacedImage } from "@/app/shared/coverCrop";
 import { CoverImage } from "@/app/view/ui/CoverImage";
@@ -12,6 +12,119 @@ import { getLenis } from "@/app/shared/lenis";
 
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
 const REWIND_EASE = [0.45, 0, 0.2, 1] as const;
+
+function MobilePhotoStory({
+  cover,
+  coverAlt,
+  coverClassName,
+  coverShift,
+  coverNarrowRight,
+  panelClassName,
+  story,
+  pullUp,
+}: {
+  cover: PlacedImage;
+  coverAlt: string;
+  coverClassName: string;
+  coverShift: number;
+  coverNarrowRight: number;
+  panelClassName: string;
+  story: ReactNode;
+  pullUp: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const trackRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
+  const layoutTick = useMotionValue(0);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
+
+  const measure = () => {
+    const viewH = stickyRef.current?.clientHeight || window.innerHeight;
+    const storyH = storyRef.current?.scrollHeight ?? 0;
+    const storyTravel = Math.max(0, storyH - viewH);
+    return { viewH, rise: viewH, storyTravel, total: viewH + storyTravel + 48 };
+  };
+
+  const panelY = useTransform([scrollYProgress, layoutTick], () => {
+    const { rise, total } = measure();
+    const scrolled = total * scrollYProgress.get();
+    return rise - Math.min(rise, scrolled);
+  });
+  const storyY = useTransform([scrollYProgress, layoutTick], () => {
+    const { rise, storyTravel, total } = measure();
+    const scrolled = total * scrollYProgress.get();
+    return -Math.min(storyTravel, Math.max(0, scrolled - rise));
+  });
+  const photoY = useTransform([scrollYProgress, layoutTick], () => {
+    const { rise, total } = measure();
+    const t = rise === 0 ? 1 : Math.min(1, (total * scrollYProgress.get()) / rise);
+    return `${-coverShift * 0.45 * t}%`;
+  });
+
+  useLayoutEffect(() => {
+    const apply = () => {
+      const { viewH, total } = measure();
+      if (trackRef.current && viewH > 0) trackRef.current.style.height = `${viewH + total}px`;
+      layoutTick.set(layoutTick.get() + 1);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    if (storyRef.current) observer.observe(storyRef.current);
+    window.addEventListener("resize", apply);
+    document.fonts?.ready.then(apply).catch(() => undefined);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, [layoutTick]);
+
+  if (reduce) {
+    return (
+      <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
+        <div className="relative h-svh w-full">
+          <CoverImage
+            image={cover}
+            alt={coverAlt}
+            className={coverClassName}
+            frameClassName="absolute inset-0"
+            sizes="100vw"
+            narrowRight={coverNarrowRight}
+          />
+        </div>
+        <div className={panelClassName}>{story}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={trackRef} className={`relative h-svh ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
+      <div ref={stickyRef} className="sticky top-0 h-svh overflow-hidden">
+        <motion.div className="absolute inset-0" style={{ y: photoY }}>
+          <CoverImage
+            image={cover}
+            alt={coverAlt}
+            className={coverClassName}
+            frameClassName="absolute inset-0"
+            sizes="100vw"
+            narrowRight={coverNarrowRight}
+          />
+        </motion.div>
+        <motion.div
+          className={`absolute inset-0 overflow-hidden ${panelClassName}`}
+          style={{ y: panelY }}
+        >
+          <motion.div ref={storyRef} style={{ y: storyY }}>
+            {story}
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
 export function PhotoStorySection({
   title,
@@ -266,19 +379,16 @@ export function PhotoStorySection({
     return (
       <>
         {title ? <HorizontalTitle text={title} pullUp={pullUp} /> : null}
-        <section className={!title && pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-          <div className="relative h-svh w-full">
-            <CoverImage
-              image={cover}
-              alt={coverAlt}
-              className={coverClassName}
-              frameClassName="absolute inset-0"
-              sizes="100vw"
-              narrowRight={coverNarrowRight}
-            />
-          </div>
-          <div className={panelClassName}>{story}</div>
-        </section>
+        <MobilePhotoStory
+          cover={cover}
+          coverAlt={coverAlt}
+          coverClassName={coverClassName}
+          coverShift={coverShift}
+          coverNarrowRight={coverNarrowRight}
+          panelClassName={panelClassName}
+          story={story}
+          pullUp={!title && pullUp}
+        />
       </>
     );
   }

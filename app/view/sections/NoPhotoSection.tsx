@@ -7,7 +7,7 @@ import { getLenis } from "@/app/shared/lenis";
 import { TitlePhrase } from "@/app/view/sections/HorizontalTitle";
 import { SectionTitle } from "@/app/view/sections/SectionTitle";
 import QuoteIcon from "@/public/icons/quote.svg";
-import { animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
@@ -64,6 +64,70 @@ function Story({
 }
 
 const column = "flex flex-col gap-[clamp(28px,3.125vw,60px)] py-[clamp(48px,5.2vw,100px)]";
+const RISE_EASE = [0.16, 1, 0.3, 1] as const;
+
+function Rise({ children }: { children: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 72 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.55 }}
+      transition={{ duration: 0.8, ease: RISE_EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function MobilePlainStory({ person }: { person: PlainPerson }) {
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return (
+      <section className="flex flex-col text-white min-[1100px]:flex-row min-[1100px]:items-start">
+        <aside className={`${column} w-full bg-[#0070ba] min-[1100px]:sticky min-[1100px]:top-0 min-[1100px]:w-[37.5%] min-[1100px]:self-start`}>
+          <Aside name={person.name} role={person.role} asideQuote={person.asideQuote} />
+        </aside>
+        <div className={`${column} w-full shrink-0 bg-[#e65907] min-[1100px]:w-[min(1200px,62.5vw)]`}>
+          <Story paragraphs={person.paragraphs} footerQuote={person.footerQuote} footerBy={person.footerBy} />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col text-white">
+      <aside className={`${column} bg-[#0070ba]`}>
+        <Rise>
+          <header className={`${pad} flex flex-col gap-[5px]`}>
+            <h2 className="font-gpn-condensed text-name leading-none uppercase">{person.name}</h2>
+            <p className="max-w-[400px] text-role leading-none">{person.role}</p>
+          </header>
+        </Rise>
+        <Rise>
+          <Quote>{person.asideQuote}</Quote>
+        </Rise>
+      </aside>
+      <div className={`${column} relative z-10 -mt-8 bg-[#e65907]`}>
+        {person.paragraphs.map((paragraph, index) => (
+          <Rise key={index}>
+            <p className={body}>{paragraph}</p>
+          </Rise>
+        ))}
+        {person.footerQuote ? (
+          <Rise>
+            <Quote>
+              <p>
+                <em>{person.footerQuote}</em>
+                {person.footerBy ? <span>{person.footerBy}</span> : null}
+              </p>
+            </Quote>
+          </Rise>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 export function NoPhotoSection(person: PlainPerson) {
   const { title } = person;
@@ -286,14 +350,7 @@ export function NoPhotoSection(person: PlainPerson) {
     return (
       <>
         <SectionTitle titleText={title} pullUp={person.pullUp} />
-        <section className="flex flex-col text-white min-[1100px]:flex-row min-[1100px]:items-start">
-          <aside className={`${column} w-full bg-[#0070ba] min-[1100px]:sticky min-[1100px]:top-0 min-[1100px]:w-[37.5%] min-[1100px]:self-start`}>
-            <Aside name={person.name} role={person.role} asideQuote={person.asideQuote} />
-          </aside>
-          <div className={`${column} w-full shrink-0 bg-[#e65907] min-[1100px]:w-[min(1200px,62.5vw)]`}>
-            <Story paragraphs={person.paragraphs} footerQuote={person.footerQuote} footerBy={person.footerBy} />
-          </div>
-        </section>
+        <MobilePlainStory person={person} />
       </>
     );
   }
