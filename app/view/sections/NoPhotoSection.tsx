@@ -62,7 +62,7 @@ function Story({
         <Quote>
           <p>
             <em>{footerQuote}</em>
-            {footerBy ? <span>{footerBy}</span> : null}
+            {footerBy ? <span className="not-italic">{footerBy}</span> : null}
           </p>
         </Quote>
       ) : null}
@@ -110,7 +110,7 @@ function MobilePlainStory({ person }: { person: PlainPerson }) {
             <Quote>
               <p>
                 <em>{person.footerQuote}</em>
-                {person.footerBy ? <span>{person.footerBy}</span> : null}
+                {person.footerBy ? <span className="not-italic">{person.footerBy}</span> : null}
               </p>
             </Quote>
           ) : (
@@ -118,7 +118,7 @@ function MobilePlainStory({ person }: { person: PlainPerson }) {
               <Quote>
                 <p>
                   <em>{person.footerQuote}</em>
-                  {person.footerBy ? <span>{person.footerBy}</span> : null}
+                  {person.footerBy ? <span className="not-italic">{person.footerBy}</span> : null}
                 </p>
               </Quote>
             </Rise>
@@ -160,7 +160,7 @@ function MobilePlainStory({ person }: { person: PlainPerson }) {
             <Quote>
               <p>
                 <em>{person.footerQuote}</em>
-                {person.footerBy ? <span>{person.footerBy}</span> : null}
+                {person.footerBy ? <span className="not-italic">{person.footerBy}</span> : null}
               </p>
             </Quote>
           </Rise>
