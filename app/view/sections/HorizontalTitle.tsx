@@ -78,7 +78,7 @@ export function TitlePhrase({
   return (
     <h2
       ref={titleRef}
-      className={`flex shrink-0 items-center self-center font-gpn-condensed text-marquee leading-none whitespace-nowrap text-[#0070ba] ${pad}`}
+      className={`flex shrink-0 items-center self-start font-gpn-condensed text-marquee leading-none whitespace-nowrap text-[#0070ba] ${pad}`}
     >
       <span className="sr-only">{text}</span>
       {letters.map((char, index) => {
@@ -107,19 +107,23 @@ export function HorizontalTitle({
 }) {
   const reduce = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const layoutTick = useMotionValue(0);
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ["start start", "end end"],
+    offset: ["start end", "end start"],
   });
   const progress = useTransform([scrollYProgress, layoutTick], ([value]) => Number(value));
-  const x = useTransform(progress, (value) => {
+  const x = useTransform([scrollYProgress, layoutTick], () => {
     const row = rowRef.current;
     const width = row?.scrollWidth ?? 0;
-    const view = row?.parentElement?.clientWidth ?? 0;
-    if (width === 0 || view === 0) return 0;
-    return value * (view - width);
+    const viewW = window.innerWidth;
+    const viewH = window.innerHeight;
+    const top = trackRef.current?.getBoundingClientRect().top ?? viewH;
+    if (width === 0 || viewW === 0) return viewW;
+    const moved = Math.min(width + viewW, Math.max(0, viewH - top));
+    return viewW - moved;
   });
 
   usePinnedWheel(trackRef, reduce !== true);
@@ -129,11 +133,13 @@ export function HorizontalTitle({
     const measure = () => {
       const track = trackRef.current;
       const row = rowRef.current;
-      const view = row?.parentElement?.clientHeight || window.innerHeight;
+      const viewW = window.innerWidth;
+      const viewH = window.innerHeight;
       const width = row?.scrollWidth ?? 0;
-      const viewW = row?.parentElement?.clientWidth ?? 0;
-      if (!track || width === 0 || viewW === 0) return;
-      track.style.height = `${view + Math.max(0, width - viewW)}px`;
+      const titleH = row?.offsetHeight ?? 0;
+      if (!track || width === 0) return;
+      track.style.height = `${width + viewW}px`;
+      if (pinRef.current) pinRef.current.style.top = `${Math.max(0, (viewH - titleH) / 2)}px`;
       layoutTick.set(layoutTick.get() + 1);
     };
     measure();
@@ -162,10 +168,10 @@ export function HorizontalTitle({
   }
 
   return (
-    <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-      <div ref={trackRef} className="relative min-h-svh">
-        <div className="sticky top-0 flex h-svh w-full items-center overflow-hidden bg-white">
-          <motion.div ref={rowRef} className="flex w-max items-center" style={{ x }}>
+    <section className={`w-full min-w-0 max-w-full ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
+      <div ref={trackRef} className="relative min-h-svh w-full min-w-0 max-w-full">
+        <div ref={pinRef} className="sticky z-10 w-full overflow-x-clip">
+          <motion.div ref={rowRef} className="flex w-max items-start" style={{ x }}>
             <TitlePhrase text={text} progress={progress} rowRef={rowRef} layoutTick={layoutTick} inset="container" />
           </motion.div>
         </div>

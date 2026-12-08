@@ -42,7 +42,7 @@ export function GrowTitle({
         <span
           key={`${word}-${index}`}
           aria-hidden
-          className="inline-block overflow-hidden align-top [clip-path:inset(0_-0.1em_-0.15em)]"
+          className="inline-block overflow-hidden align-top pt-[0.2em] -mt-[0.2em] [clip-path:inset(-0.2em_-0.1em_-0.15em)]"
         >
           <motion.span
             className="inline-block will-change-transform"

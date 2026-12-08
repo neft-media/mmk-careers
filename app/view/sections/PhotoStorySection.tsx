@@ -48,10 +48,17 @@ function MobilePhotoStory({
   const measure = () => {
     const viewH = stickyRef.current?.clientHeight || window.innerHeight;
     const storyH = storyRef.current?.scrollHeight ?? 0;
-    const storyTravel = Math.max(0, storyH - viewH);
-    return { viewH, rise: viewH, storyTravel, total: viewH + storyTravel };
+    const fits = storyH > 0 && storyH < viewH;
+    const rise = fits ? storyH : viewH;
+    const storyTravel = fits ? 0 : Math.max(0, storyH - viewH);
+    return { viewH, storyH, rise, storyTravel, total: rise + storyTravel };
   };
 
+  const panelHeight = useTransform(layoutTick, () => {
+    const { viewH, storyH } = measure();
+    if (storyH > 0 && storyH < viewH) return `${storyH}px`;
+    return "100%";
+  });
   const panelY = useTransform([scrollYProgress, layoutTick], () => {
     const { rise, total } = measure();
     const scrolled = total * scrollYProgress.get();
@@ -62,6 +69,8 @@ function MobilePhotoStory({
     const scrolled = total * scrollYProgress.get();
     return -Math.min(storyTravel, Math.max(0, scrolled - rise));
   });
+
+  const [ink, setInk] = useState(false);
 
   useLayoutEffect(() => {
     const apply = () => {
@@ -79,6 +88,20 @@ function MobilePhotoStory({
       window.removeEventListener("resize", apply);
     };
   }, [layoutTick]);
+
+  useEffect(() => {
+    let frame = 0;
+    const turnOn = (value: number) => {
+      const { rise, total } = measure();
+      if (rise > 0 && total * value > rise * 0.18) setInk(true);
+    };
+    frame = requestAnimationFrame(() => turnOn(scrollYProgress.get()));
+    const unsubscribe = scrollYProgress.on("change", turnOn);
+    return () => {
+      cancelAnimationFrame(frame);
+      unsubscribe();
+    };
+  }, [scrollYProgress]);
 
   if (reduce) {
     return (
@@ -113,15 +136,138 @@ function MobilePhotoStory({
             />
           </div>
           <motion.div
-            className={`absolute inset-0 overflow-hidden ${panelClassName}`}
-            style={{ y: panelY }}
+            className={`absolute inset-x-0 bottom-0 overflow-hidden ${panelClassName}`}
+            style={{ y: panelY, height: panelHeight }}
           >
-            <motion.div ref={storyRef} style={{ y: storyY }}>
+            <motion.div ref={storyRef} className={storyRevealClass(ink)} style={{ y: storyY }}>
               {story}
             </motion.div>
           </motion.div>
         </div>
       </div>
+    </section>
+  );
+}
+
+function AdaptivePhotoStack({
+  cover,
+  coverAlt,
+  coverClassName,
+  coverNarrowRight,
+  wipeFrom,
+  panelClassName,
+  story,
+}: {
+  cover: PlacedImage;
+  coverAlt: string;
+  coverClassName: string;
+  coverNarrowRight: number;
+  wipeFrom: "left" | "right";
+  panelClassName: string;
+  story: ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const copyRef = useRef<HTMLDivElement>(null);
+  const [ink, setInk] = useState(false);
+  const hidden = wipeFrom === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+
+  useEffect(() => {
+    const node = copyRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInk(true);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section>
+      <motion.div
+        className="relative h-[560px] w-full"
+        initial={reduce ? "shown" : "hidden"}
+        whileInView="shown"
+        viewport={{ once: true, amount: 0.35 }}
+      >
+        <motion.div
+          className="absolute inset-0 overflow-hidden"
+          variants={{
+            hidden: { clipPath: hidden },
+            shown: { clipPath: "inset(0 0 0 0)" },
+          }}
+          transition={{ duration: 0.85, ease: STEP_EASE }}
+        >
+          <CoverImage
+            image={cover}
+            alt={coverAlt}
+            className={coverClassName}
+            frameClassName="absolute inset-0"
+            sizes="100vw"
+            narrowRight={coverNarrowRight}
+          />
+        </motion.div>
+      </motion.div>
+      <div ref={copyRef} className={panelClassName}>
+        <div className={storyRevealClass(ink)}>{story}</div>
+      </div>
+    </section>
+  );
+}
+
+function StaticPhotoSplit({
+  cover,
+  coverAlt,
+  coverClassName,
+  panelFrom,
+  panelClassName,
+  story,
+}: {
+  cover: PlacedImage;
+  coverAlt: string;
+  coverClassName: string;
+  panelFrom: "left" | "right";
+  panelClassName: string;
+  story: ReactNode;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [ink, setInk] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInk(entry.isIntersecting && entry.intersectionRatio >= 0.25),
+      { threshold: [0, 0.25, 0.5] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const photo = (
+    <div className="relative min-h-svh">
+      <Image
+        src={cover}
+        alt={coverAlt}
+        placeholder="blur"
+        fill
+        sizes="50vw"
+        className={coverClassName}
+      />
+    </div>
+  );
+  const copy = (
+    <div className={`min-h-svh ${panelClassName}`}>
+      <div className={storyRevealClass(ink)}>{story}</div>
+    </div>
+  );
+
+  return (
+    <section ref={sectionRef} className="grid grid-cols-2 items-stretch">
+      {panelFrom === "left" ? copy : photo}
+      {panelFrom === "left" ? photo : copy}
     </section>
   );
 }
@@ -159,7 +305,7 @@ export function PhotoStorySection({
   const rowRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const layoutTick = useMotionValue(0);
-  const panel = useMotionValue(0);
+  const panel = useMotionValue(coverWipe ? 0 : 1);
   const wipe = useMotionValue(coverWipe ? 0 : 1);
   const [ink, setInk] = useState(false);
   const { scrollYProgress } = useScroll({
@@ -173,7 +319,7 @@ export function PhotoStorySection({
     const titleW = titleRef.current?.offsetWidth ?? 0;
     const storyH = storyRef.current?.offsetHeight ?? 0;
     const shrink = viewW / 2;
-    const hold = Math.round(viewH * (coverWipe ? 0.12 : 0.32));
+    const hold = coverWipe ? Math.round(viewH * 0.12) : 0;
     const storyTravel = Math.max(0, storyH - viewH);
     const tail = coverWipe ? 0 : Math.max(0, 160 - storyTravel);
     const countedTitle = coverWipe ? 0 : titleW;
@@ -245,129 +391,15 @@ export function PhotoStorySection({
 
   useEffect(() => {
     if (!desktop || coverWipe || window.matchMedia("(max-width: 1023px)").matches) return;
-    type Phase = "scroll" | "finish" | "done" | "rewind";
-    const scrolledAt = (progress: number) => measure().total * progress;
-    const gate = () => {
-      const { titleW, hold } = measure();
-      return titleW + hold;
-    };
-    let phase: Phase = scrolledAt(scrollYProgress.get()) >= gate() ? "done" : "scroll";
-    let token = 0;
-    let controls: { stop: () => void } | null = null;
-    let releaseScroll: (() => void) | null = null;
-    let revealTimer: ReturnType<typeof setTimeout> | null = null;
-    let revealFrame = 0;
-
-    const clearRevealTimer = () => {
-      if (!revealTimer) return;
-      clearTimeout(revealTimer);
-      revealTimer = null;
-    };
-
-    const holdScroll = () => {
-      if (releaseScroll) return;
-      getLenis()?.stop();
-      const block = (event: Event) => {
-        event.preventDefault();
-      };
-      const blockKeys = (event: KeyboardEvent) => {
-        if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(event.key)) {
-          event.preventDefault();
-        }
-      };
-      window.addEventListener("wheel", block, { passive: false, capture: true });
-      window.addEventListener("touchmove", block, { passive: false, capture: true });
-      window.addEventListener("keydown", blockKeys, { capture: true });
-      releaseScroll = () => {
-        window.removeEventListener("wheel", block, { capture: true });
-        window.removeEventListener("touchmove", block, { capture: true });
-        window.removeEventListener("keydown", blockKeys, { capture: true });
-        getLenis()?.start();
-        releaseScroll = null;
-      };
-    };
-
-    if (phase === "done") {
-      panel.set(1);
-      revealFrame = requestAnimationFrame(() => setInk(true));
-    } else {
-      panel.set(0);
-      revealFrame = requestAnimationFrame(() => setInk(false));
-    }
-
-    const play = (
-      to: number,
-      duration: number,
-      ease: readonly [number, number, number, number],
-      done?: () => void,
-    ) => {
-      const id = ++token;
-      controls?.stop();
-      controls = animate(panel, to, {
-        duration,
-        ease,
-        onComplete: () => {
-          if (id !== token) return;
-          controls = null;
-          done?.();
-        },
-      });
-    };
-
-    const finish = () => {
-      phase = "finish";
-      holdScroll();
-      setInk(false);
-      clearRevealTimer();
-      revealTimer = setTimeout(() => {
-        if (phase === "rewind" || phase === "scroll") return;
-        setInk(true);
-      }, STORY_REVEAL_DELAY_MS);
-      play(1, 1.25, STEP_EASE, () => {
-        if (phase !== "finish") return;
-        phase = "done";
-        releaseScroll?.();
-      });
-    };
-
-    const rewind = () => {
-      phase = "rewind";
-      setInk(false);
-      clearRevealTimer();
-      holdScroll();
-      play(0, 1.05, REWIND_EASE, () => {
-        if (phase !== "rewind") return;
-        releaseScroll?.();
-        if (scrolledAt(scrollYProgress.get()) >= gate()) {
-          finish();
-          return;
-        }
-        phase = "scroll";
-      });
-    };
-
-    const unsub = scrollYProgress.on("change", (progress) => {
-      const edge = gate();
-      if (title && measure().titleW === 0) return;
-      const scrolled = scrolledAt(progress);
-      const entered = scrolled >= edge;
-      const left = scrolled < edge - 24;
-      if (entered && phase !== "finish" && phase !== "done") {
-        finish();
-        return;
-      }
-      if (left && (phase === "finish" || phase === "done")) rewind();
-    });
-
-    return () => {
-      token += 1;
-      controls?.stop();
-      cancelAnimationFrame(revealFrame);
-      clearRevealTimer();
-      releaseScroll?.();
-      unsub();
-    };
-  }, [coverWipe, desktop, panel, scrollYProgress, title]);
+    const node = stickyRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInk(entry.isIntersecting && entry.intersectionRatio >= 0.35),
+      { threshold: [0, 0.35, 0.6] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [coverWipe, desktop]);
 
   useEffect(() => {
     if (!desktop || !coverWipe || window.matchMedia("(max-width: 1023px)").matches) return;
@@ -571,7 +603,7 @@ export function PhotoStorySection({
       const viewH = stickyRef.current?.clientHeight || window.innerHeight;
       const titleW = coverWipe ? 0 : (titleRef.current?.offsetWidth ?? 0);
       const storyH = storyRef.current?.offsetHeight ?? 0;
-      const hold = Math.round(viewH * (coverWipe ? 0.12 : 0.32));
+      const hold = coverWipe ? Math.round(viewH * 0.12) : 0;
       const storyTravel = Math.max(0, storyH - viewH);
       const total = titleW + hold + storyTravel + (coverWipe ? 0 : Math.max(0, 160 - storyTravel));
       if (trackRef.current) {
@@ -601,6 +633,19 @@ export function PhotoStorySection({
     : "relative min-h-svh";
 
   if (!desktop) {
+    if (!coverWipe) {
+      return (
+        <AdaptivePhotoStack
+          cover={cover}
+          coverAlt={coverAlt}
+          coverClassName={coverClassName}
+          coverNarrowRight={coverNarrowRight}
+          wipeFrom={panelFrom}
+          panelClassName={panelClassName}
+          story={story}
+        />
+      );
+    }
     return (
       <>
         {title ? <HorizontalTitle text={title} pullUp={pullUp} /> : null}
@@ -614,6 +659,19 @@ export function PhotoStorySection({
           pullUp={!title && pullUp}
         />
       </>
+    );
+  }
+
+  if (!coverWipe) {
+    return (
+      <StaticPhotoSplit
+        cover={cover}
+        coverAlt={coverAlt}
+        coverClassName={coverClassName}
+        panelFrom={panelFrom}
+        panelClassName={panelClassName}
+        story={story}
+      />
     );
   }
 
@@ -638,7 +696,7 @@ export function PhotoStorySection({
         >
           {panelFrom === "left" ? (
             <motion.div
-              className={`box-border h-svh shrink-0 overflow-hidden border-r border-white ${panelClassName}`}
+              className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
               <motion.div
@@ -660,7 +718,7 @@ export function PhotoStorySection({
           />
           {panelFrom === "right" ? (
             <motion.div
-              className={`box-border h-svh shrink-0 overflow-hidden border-l border-white ${panelClassName}`}
+              className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
               <motion.div

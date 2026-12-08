@@ -57,16 +57,21 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-function percentFrame(progress: number, copyH: number, percentW: number) {
-  const viewW = typeof window === "undefined" ? 1920 : window.innerWidth;
-  const viewH = typeof window === "undefined" ? 1080 : window.innerHeight;
+function percentSizes(viewW: number, viewH: number) {
   const stacked = viewW < 760;
-  const reveal = smooth(progress);
   const start = Math.min(viewW * (700 / 1920), viewH * 0.64, (viewW - 40) / 2.4);
   const end = stacked
     ? Math.min(start * 0.62, Math.max(64, viewW * 0.26))
     : Math.min(280, viewW * (280 / 1920));
   const gapFull = Math.min(100, Math.max(20, viewW * 0.052));
+  return { stacked, start, end, gapFull };
+}
+
+function percentFrame(progress: number, copyH: number, percentW: number) {
+  const viewW = typeof window === "undefined" ? 1920 : window.innerWidth;
+  const viewH = typeof window === "undefined" ? 1080 : window.innerHeight;
+  const { stacked, start, end, gapFull } = percentSizes(viewW, viewH);
+  const reveal = smooth(progress);
   const available = Math.max(0, viewW - 46 - percentW - gapFull);
   const textTarget = Math.min(800, available);
   return {
@@ -85,13 +90,14 @@ export function PercentSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
   const percentRef = useRef<HTMLParagraphElement>(null);
+  const finalPercentRef = useRef<HTMLSpanElement>(null);
   const layoutTick = useMotionValue(0);
   const live = useMotionValue(0);
   const visual = useMotionValue(0);
   const [stacked, setStacked] = useState(false);
   const inView = useInView(sectionRef, { once: true, amount: 0.9 });
   const frame = (progress: number) =>
-    percentFrame(progress, copyRef.current?.scrollHeight ?? 0, percentRef.current?.offsetWidth ?? 0);
+    percentFrame(progress, copyRef.current?.scrollHeight ?? 0, finalPercentRef.current?.offsetWidth ?? 0);
   const fontSize = useTransform([visual, layoutTick, live], ([progress, , isLive]) =>
     isLive ? frame(Number(progress)).fontSize : START_FONT,
   );
@@ -128,6 +134,8 @@ export function PercentSection() {
 
   useLayoutEffect(() => {
     const sync = () => {
+      const { end } = percentSizes(window.innerWidth, window.innerHeight);
+      if (finalPercentRef.current) finalPercentRef.current.style.fontSize = `${end}px`;
       setStacked(window.innerWidth < 760);
       layoutTick.set(layoutTick.get() + 1);
     };
@@ -135,7 +143,7 @@ export function PercentSection() {
     sync();
     const observer = new ResizeObserver(sync);
     if (copyRef.current) observer.observe(copyRef.current);
-    if (percentRef.current) observer.observe(percentRef.current);
+    if (finalPercentRef.current) observer.observe(finalPercentRef.current);
     window.addEventListener("resize", sync);
     return () => {
       observer.disconnect();
@@ -161,8 +169,15 @@ export function PercentSection() {
   return (
     <section
       ref={sectionRef}
-      className="flex h-svh max-h-svh min-h-0 shrink-0 items-center justify-center overflow-hidden bg-[#e65907] px-[23px] [overflow-anchor:none]"
+      className="relative flex h-svh max-h-svh min-h-0 shrink-0 items-center justify-center overflow-hidden bg-[#e65907] px-[23px] [overflow-anchor:none]"
     >
+      <span
+        ref={finalPercentRef}
+        aria-hidden
+        className="pointer-events-none absolute font-gpn-condensed text-figure leading-none whitespace-nowrap opacity-0"
+      >
+        57%
+      </span>
       <div className="flex w-full items-center justify-center">
         <motion.div
           className={
@@ -188,7 +203,7 @@ export function PercentSection() {
           >
             <motion.p
               ref={copyRef}
-              className="text-body leading-[1.33] text-white"
+              className="max-w-none shrink-0 text-body leading-[1.33] text-white"
               style={{ width: stacked ? "100%" : textLayout }}
             >
               {STATISTIC}

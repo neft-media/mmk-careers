@@ -36,7 +36,7 @@ function SpeakerStory({
         className={`${pad} flex flex-col gap-[20px] border-y border-white/40 py-[clamp(24px,2.08vw,40px)]`}
       >
         <QuoteIcon aria-hidden className="h-auto w-[48.3114px] shrink-0 fill-current text-white/40" />
-        <div className={body}>{quote}</div>
+        <div className={`${body} italic`}>{quote}</div>
       </blockquote>
       {children ? <div className={`${pad} ${body}`}>{children}</div> : null}
     </div>
