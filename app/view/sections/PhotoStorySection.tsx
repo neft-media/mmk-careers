@@ -51,9 +51,7 @@ function MobilePhotoStory({
   });
 
   const measure = () => {
-    const viewH =
-      stickyRef.current?.clientHeight ||
-      Math.round(window.visualViewport?.height || window.innerHeight);
+    const viewH = stickyRef.current?.clientHeight || document.documentElement.clientHeight;
     const storyH = storyRef.current?.scrollHeight ?? 0;
     const fits = storyH > 0 && storyH < viewH;
     const rise = fits ? storyH : viewH;
@@ -82,28 +80,32 @@ function MobilePhotoStory({
   });
 
   useLayoutEffect(() => {
+    let width = window.innerWidth;
     const apply = () => {
       const { viewH, total } = measure();
       if (trackRef.current && viewH > 0) trackRef.current.style.height = `${viewH + total}px`;
       layoutTick.set(layoutTick.get() + 1);
     };
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      apply();
+    };
     apply();
     const observer = new ResizeObserver(apply);
     if (storyRef.current) observer.observe(storyRef.current);
-    window.addEventListener("resize", apply);
-    window.visualViewport?.addEventListener("resize", apply);
+    window.addEventListener("resize", onResize);
     document.fonts?.ready.then(apply).catch(() => undefined);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", apply);
-      window.visualViewport?.removeEventListener("resize", apply);
+      window.removeEventListener("resize", onResize);
     };
   }, [layoutTick]);
 
   if (reduce) {
     return (
       <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-        <div className="relative h-dvh w-full">
+        <div className="relative h-lvh w-full">
           <CoverImage
             image={cover}
             alt={coverAlt}
@@ -120,7 +122,7 @@ function MobilePhotoStory({
 
   return (
     <section ref={trackRef} className={`relative touch-pan-y [overflow-anchor:none] ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
-      <div ref={stickyRef} className="sticky top-0 h-dvh">
+      <div ref={stickyRef} className="sticky top-0 h-lvh">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0">
             <CoverImage
