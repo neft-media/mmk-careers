@@ -85,7 +85,7 @@ function MobilePhotoStory({
   if (reduce) {
     return (
       <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-        <div className="relative h-lvh w-full">
+        <div className="relative h-svh w-full">
           <CoverImage
             image={cover}
             alt={coverAlt}
@@ -101,8 +101,8 @@ function MobilePhotoStory({
   }
 
   return (
-    <section ref={trackRef} className={`relative h-lvh touch-pan-y ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
-      <div ref={stickyRef} className="sticky top-0 h-lvh">
+    <section ref={trackRef} className={`relative h-svh touch-pan-y ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
+      <div ref={stickyRef} className="sticky top-0 h-svh">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0">
             <CoverImage
