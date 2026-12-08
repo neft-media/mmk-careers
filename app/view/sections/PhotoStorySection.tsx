@@ -85,7 +85,7 @@ function MobilePhotoStory({
   if (reduce) {
     return (
       <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-        <div className="relative h-svh w-full">
+        <div className="relative h-lvh w-full">
           <CoverImage
             image={cover}
             alt={coverAlt}
@@ -101,8 +101,8 @@ function MobilePhotoStory({
   }
 
   return (
-    <section ref={trackRef} className={`relative h-svh touch-pan-y ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
-      <div ref={stickyRef} className="sticky top-0 h-svh">
+    <section ref={trackRef} className={`relative h-lvh touch-pan-y ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
+      <div ref={stickyRef} className="sticky top-0 h-lvh">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0">
             <CoverImage
@@ -195,7 +195,7 @@ function StaticPhotoSplit({
   story: ReactNode;
 }) {
   const photo = (
-    <div className="relative min-h-svh">
+    <div className="relative min-h-lvh">
       <Image
         src={cover}
         alt={coverAlt}
@@ -207,7 +207,7 @@ function StaticPhotoSplit({
     </div>
   );
   const copy = (
-    <div className={`min-h-svh ${panelClassName}`}>{story}</div>
+    <div className={`min-h-lvh ${panelClassName}`}>{story}</div>
   );
 
   return (
@@ -542,8 +542,8 @@ export function PhotoStorySection({
   }, [coverWipe, desktop, layoutTick]);
 
   const sectionClass = pullUp
-    ? "relative -mt-[clamp(80px,10.4vw,200px)] min-h-svh"
-    : "relative min-h-svh";
+    ? "relative -mt-[clamp(80px,10.4vw,200px)] min-h-lvh"
+    : "relative min-h-lvh";
 
   if (!desktop) {
     if (!coverWipe) {
@@ -592,10 +592,10 @@ export function PhotoStorySection({
     <section ref={trackRef} className={sectionClass}>
       <div
         ref={stickyRef}
-        className={`sticky top-0 h-svh w-full overflow-hidden [container-type:inline-size] ${coverWipe ? "bg-transparent" : "bg-white"}`}
+        className={`sticky top-0 h-lvh w-full overflow-hidden [container-type:inline-size] ${coverWipe ? "bg-transparent" : "bg-white"}`}
       >
         <motion.div
-          className={`absolute top-0 z-0 h-svh overflow-hidden ${panelFrom === "left" ? "right-0" : "left-0"}`}
+          className={`absolute top-0 z-0 h-lvh overflow-hidden ${panelFrom === "left" ? "right-0" : "left-0"}`}
           style={{ width: photoWidth, clipPath: photoClip }}
         >
           <motion.div className="absolute inset-y-0 left-0 h-full w-[100cqw]" style={{ x: photoShift }}>
@@ -609,7 +609,7 @@ export function PhotoStorySection({
         >
           {panelFrom === "left" ? (
             <motion.div
-              className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
+              className={`box-border h-lvh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
               <motion.div ref={storyRef} style={{ y }}>
@@ -627,7 +627,7 @@ export function PhotoStorySection({
           />
           {panelFrom === "right" ? (
             <motion.div
-              className={`box-border h-svh shrink-0 overflow-hidden ${panelClassName}`}
+              className={`box-border h-lvh shrink-0 overflow-hidden ${panelClassName}`}
               style={{ width: halfWidth }}
             >
               <motion.div ref={storyRef} style={{ y }}>
