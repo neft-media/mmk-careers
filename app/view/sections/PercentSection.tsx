@@ -89,7 +89,7 @@ export function PercentSection() {
   const live = useMotionValue(0);
   const visual = useMotionValue(0);
   const [stacked, setStacked] = useState(false);
-  const inView = useInView(sectionRef, { once: true, amount: 0.55 });
+  const inView = useInView(sectionRef, { once: true, amount: 0.9 });
   const frame = (progress: number) =>
     percentFrame(progress, copyRef.current?.scrollHeight ?? 0, percentRef.current?.offsetWidth ?? 0);
   const fontSize = useTransform([visual, layoutTick, live], ([progress, , isLive]) =>
