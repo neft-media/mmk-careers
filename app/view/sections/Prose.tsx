@@ -16,7 +16,7 @@ export function Prose({ children, className = "" }: { children: ReactNode; class
             key={index}
             initial={reduce ? false : { opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.55 }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: reduce ? 0 : 0.9, ease: "easeOut" }}
           >
             {child}

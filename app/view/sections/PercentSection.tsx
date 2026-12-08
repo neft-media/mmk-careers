@@ -161,25 +161,25 @@ export function PercentSection() {
   return (
     <section
       ref={sectionRef}
-      className="flex h-svh items-center justify-center overflow-hidden bg-[#e65907] px-[23px]"
+      className="flex h-svh max-h-svh min-h-0 shrink-0 items-center justify-center overflow-hidden bg-[#e65907] px-[23px] [overflow-anchor:none]"
     >
       <div className="flex w-full items-center justify-center">
         <motion.div
           className={
             stacked
-              ? "flex w-full max-w-[800px] flex-col items-center"
-              : "flex items-center"
+              ? "flex w-full max-w-[800px] flex-col items-center [overflow-anchor:none]"
+              : "flex items-center [overflow-anchor:none]"
           }
         >
           <motion.p
             ref={percentRef}
-            className="shrink-0 font-gpn-condensed text-figure leading-none whitespace-nowrap text-white"
+            className="shrink-0 font-gpn-condensed text-figure leading-none whitespace-nowrap text-white [overflow-anchor:none]"
             style={{ fontSize }}
           >
             <PercentReadout />
           </motion.p>
           <motion.div
-            className="min-w-0 overflow-hidden opacity-0"
+            className="min-w-0 overflow-hidden opacity-0 [overflow-anchor:none]"
             style={
               stacked
                 ? { height: textHeight, opacity, marginTop: textGap, width: "100%" }

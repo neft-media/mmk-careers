@@ -8,10 +8,15 @@ import { TitlePhrase } from "@/app/view/sections/HorizontalTitle";
 import { SectionTitle } from "@/app/view/sections/SectionTitle";
 import QuoteIcon from "@/public/icons/quote.svg";
 import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
 const REWIND_EASE = [0.45, 0, 0.2, 1] as const;
+const STORY_REVEAL_DELAY_MS = 320;
+
+function storyRevealClass(on: boolean) {
+  return on ? "story-reveal story-reveal-on" : "story-reveal";
+}
 
 const pad = "px-[clamp(20px,3.125vw,60px)]";
 const body = `${pad} text-body leading-[1.33]`;
@@ -71,7 +76,7 @@ function Rise({ children }: { children: ReactNode }) {
     <motion.div
       initial={{ opacity: 0, y: 72 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.55 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8, ease: RISE_EASE }}
     >
       {children}
@@ -140,6 +145,8 @@ export function NoPhotoSection(person: PlainPerson) {
   const layoutTick = useMotionValue(0);
   const spread = useMotionValue(0);
   const ink = useMotionValue(0);
+  const [asideOn, setAsideOn] = useState(false);
+  const [storyOn, setStoryOn] = useState(false);
   const push = useMotionValue(0);
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -195,7 +202,7 @@ export function NoPhotoSection(person: PlainPerson) {
   const letterClock = useTransform([scrollYProgress, layoutTick, x], () => scrollYProgress.get());
 
   useLayoutEffect(() => {
-    if (!desktop) return;
+    if (!desktop || window.matchMedia("(max-width: 1023px)").matches) return;
     type Phase = "scroll" | "spread" | "ink" | "push" | "done" | "rewind";
     const gate = () => {
       const { titleTravel, hold } = measure();
@@ -205,6 +212,14 @@ export function NoPhotoSection(person: PlainPerson) {
     let token = 0;
     let controls: { stop: () => void } | null = null;
     let releaseScroll: (() => void) | null = null;
+    let revealTimer: ReturnType<typeof setTimeout> | null = null;
+    let revealFrame = 0;
+
+    const clearRevealTimer = () => {
+      if (!revealTimer) return;
+      clearTimeout(revealTimer);
+      revealTimer = null;
+    };
 
     const holdScroll = () => {
       if (releaseScroll) return;
@@ -255,8 +270,14 @@ export function NoPhotoSection(person: PlainPerson) {
       holdScroll();
       step(spread, 1, 0.8, STEP_EASE, () => {
         phase = "ink";
+        setAsideOn(true);
         step(ink, 1, 0.55, STEP_EASE, () => {
           phase = "push";
+          clearRevealTimer();
+          revealTimer = setTimeout(() => {
+            if (phase === "rewind" || phase === "scroll") return;
+            setStoryOn(true);
+          }, STORY_REVEAL_DELAY_MS);
           step(push, 1, 1.15, STEP_EASE, () => {
             phase = "done";
             releaseScroll?.();
@@ -268,6 +289,9 @@ export function NoPhotoSection(person: PlainPerson) {
     const rewind = () => {
       if (phase === "rewind" || phase === "scroll") return;
       phase = "rewind";
+      setAsideOn(false);
+      setStoryOn(false);
+      clearRevealTimer();
       holdScroll();
       step(push, 0, 0.7, REWIND_EASE, () => {
         step(ink, 0, 0.35, REWIND_EASE, () => {
@@ -291,11 +315,20 @@ export function NoPhotoSection(person: PlainPerson) {
       phase = "done";
     };
 
-    if (measure().titleW > 0 && measure().scrolled >= gate()) snapOpen();
-    else {
+    if (measure().titleW > 0 && measure().scrolled >= gate()) {
+      snapOpen();
+      revealFrame = requestAnimationFrame(() => {
+        setAsideOn(true);
+        setStoryOn(true);
+      });
+    } else {
       spread.set(0);
       ink.set(0);
       push.set(0);
+      revealFrame = requestAnimationFrame(() => {
+        setAsideOn(false);
+        setStoryOn(false);
+      });
     }
 
     const onScroll = () => {
@@ -314,6 +347,8 @@ export function NoPhotoSection(person: PlainPerson) {
     return () => {
       token += 1;
       controls?.stop();
+      cancelAnimationFrame(revealFrame);
+      clearRevealTimer();
       releaseScroll?.();
       unsubScroll();
       unsubLayout();
@@ -366,15 +401,15 @@ export function NoPhotoSection(person: PlainPerson) {
         </motion.div>
         <div className="absolute inset-0 z-20 flex">
           <motion.aside
-            className="h-svh min-w-0 shrink-0 overflow-hidden bg-[#0070ba] text-white"
+            className={`h-svh min-w-0 shrink-0 overflow-hidden bg-[#0070ba] text-white ${storyRevealClass(asideOn)}`}
             style={{ width: blueWidth }}
           >
-            <motion.div className={`${column} h-svh`} style={{ width: blueColumn, opacity: ink }}>
+            <motion.div className={`${column} h-svh`} style={{ width: blueColumn }}>
               <Aside name={person.name} role={person.role} asideQuote={person.asideQuote} />
             </motion.div>
           </motion.aside>
           <motion.div
-            className="h-svh min-w-0 shrink-0 overflow-hidden bg-[#e65907] text-white"
+            className={`h-svh min-w-0 shrink-0 overflow-hidden bg-[#e65907] text-white ${storyRevealClass(storyOn)}`}
             style={{ width: orangeWidth }}
           >
             <motion.div ref={storyRef} className={column} style={{ width: orangeColumn, y }}>

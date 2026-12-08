@@ -6,6 +6,7 @@ import { PartnershipSection } from "@/app/view/sections/PartnershipSection";
 import { PercentSection } from "@/app/view/sections/PercentSection";
 import { PhotoStorySection } from "@/app/view/sections/PhotoStorySection";
 import { Prose } from "@/app/view/sections/Prose";
+import { GrowTitle } from "@/app/view/ui/GrowTitle";
 import { PersonStory } from "@/app/view/ui/PersonStory";
 
 export default function Home() {
@@ -21,28 +22,41 @@ export default function Home() {
         </p>
       </Prose>
       <PercentSection />
-      <Prose className="text-air-tall">
+      <Prose className="text-air">
         <p>
           Как выглядит такая работа на&nbsp;практике? Почему молодые специалисты стремятся в&nbsp;энергетику, чему учатся у&nbsp;старших коллег и&nbsp;какие возможности видят для дальнейшего развития? Чтобы получить ответы на&nbsp;вопросы, NEFT поговорила с&nbsp;четырьмя электромонтерами из&nbsp;Муравленко (ЯНАО), а&nbsp;также представителями предприятия и&nbsp;колледжа, который готовит кадры для отрасли.
         </p>
       </Prose>
-      {people.map((person) =>
-        person.kind === "photo" ? (
-          <PhotoStorySection
-            key={person.id}
-            title={person.title}
-            cover={person.cover}
-            coverAlt={person.coverAlt}
-            coverClassName={person.coverClassName}
-            coverShift={person.coverShift}
-            coverNarrowRight={person.coverNarrowRight}
-            pullUp={person.pullUp}
-            story={<PersonStory {...person} />}
-          />
-        ) : (
-          <NoPhotoSection key={person.id} {...person} />
-        ),
-      )}
+      {people.map((person, index) => {
+        const previous = people[index - 1];
+        const flushWithPrevious = person.kind === "photo" && previous?.kind === "photo";
+        if (person.kind === "photo") {
+          return (
+            <div
+              key={person.id}
+              className={`relative ${flushWithPrevious ? "min-[1024px]:-mt-[clamp(80px,10.4vw,200px)]" : ""}`}
+            >
+              <section className="flex h-[50svh] shrink-0 items-center justify-center bg-[#0070ba] min-[1024px]:sticky min-[1024px]:top-0 min-[1024px]:z-0 min-[1024px]:h-auto min-[1024px]:min-h-screen">
+                <GrowTitle className="px-0 text-center text-white min-[769px]:px-6 min-[1200px]:px-0">
+                  {person.title}
+                </GrowTitle>
+              </section>
+              <div className="relative z-10 min-[1024px]:-mt-[100svh]">
+                <PhotoStorySection
+                  coverWipe
+                  cover={person.cover}
+                  coverAlt={person.coverAlt}
+                  coverClassName={person.coverClassName}
+                  coverShift={person.coverShift}
+                  coverNarrowRight={person.coverNarrowRight}
+                  story={<PersonStory {...person} />}
+                />
+              </div>
+            </div>
+          );
+        }
+        return <NoPhotoSection key={person.id} {...person} />;
+      })}
       <PartnershipSection />
       <Closing />
     </main>

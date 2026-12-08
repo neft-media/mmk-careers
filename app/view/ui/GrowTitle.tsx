@@ -3,49 +3,62 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+const EASE = [0.22, 0.7, 0.2, 1] as const;
 
 const titleClass =
-  "mx-auto w-full max-w-[1200px] px-6 font-gpn-condensed text-title leading-none text-[#0070ba] uppercase min-[1200px]:px-0";
+  "mx-auto w-full max-w-[1200px] font-gpn-condensed text-title leading-none uppercase";
 
-export function GrowTitle({ children }: { children: ReactNode }) {
+export function GrowTitle({
+  children,
+  className = "px-6 text-[#0070ba] min-[1200px]:px-0",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const reduce = useReducedMotion();
-  const words = typeof children === "string" ? children.split(" ") : null;
+  const classes = `${titleClass} ${className}`.trim();
 
-  if (!words || reduce) {
-    return <h2 className={titleClass}>{children}</h2>;
+  if (typeof children !== "string" || reduce) {
+    return <h2 className={classes}>{children}</h2>;
   }
 
+  const words = children.trim().split(/ +/);
+
   return (
-    <h2 className={titleClass}>
-      <motion.span
-        className="inline"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.9 }}
-      >
-        {words.map((word, index) => (
-          <span key={`${word}-${index}`} className="inline">
-            <span className="inline-block overflow-hidden align-bottom pt-[0.08em] pb-[0.16em] -my-[0.08em]">
-              <motion.span
-                className="inline-block"
-                style={{ transformOrigin: "50% 100%" }}
-                variants={{
-                  hidden: { y: "115%", rotate: index % 2 === 0 ? -8 : 7 },
-                  show: {
-                    y: "0%",
-                    rotate: 0,
-                    transition: { duration: 0.78, delay: index * 0.11, ease: EASE },
-                  },
-                }}
-              >
-                {word}
-              </motion.span>
-            </span>
-            {index < words.length - 1 ? " " : null}
-          </span>
-        ))}
-      </motion.span>
-    </h2>
+    <motion.h2
+      className={classes}
+      aria-label={children}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.65 }}
+      variants={{
+        hidden: {},
+        show: {
+          transition: { staggerChildren: 0.04 },
+        },
+      }}
+    >
+      {words.map((word, index) => (
+        <span
+          key={`${word}-${index}`}
+          aria-hidden
+          className="inline-block overflow-hidden align-top [clip-path:inset(0_-0.1em_-0.15em)]"
+        >
+          <motion.span
+            className="inline-block will-change-transform"
+            variants={{
+              hidden: { y: "110%" },
+              show: {
+                y: "0%",
+                transition: { duration: 0.85, ease: EASE },
+              },
+            }}
+          >
+            {word}
+            {index < words.length - 1 ? "\u00a0" : null}
+          </motion.span>
+        </span>
+      ))}
+    </motion.h2>
   );
 }
