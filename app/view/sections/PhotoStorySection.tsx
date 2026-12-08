@@ -13,6 +13,16 @@ import { getLenis } from "@/app/shared/lenis";
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
 const REWIND_EASE = [0.45, 0, 0.2, 1] as const;
 
+function pageTop(node: HTMLElement) {
+  let top = 0;
+  let current: HTMLElement | null = node;
+  while (current) {
+    top += current.offsetTop;
+    current = current.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
+
 function MobilePhotoStory({
   cover,
   coverAlt,
@@ -41,12 +51,20 @@ function MobilePhotoStory({
   });
 
   const measure = () => {
-    const viewH = stickyRef.current?.clientHeight || window.innerHeight;
+    const viewH =
+      stickyRef.current?.clientHeight ||
+      Math.round(window.visualViewport?.height || window.innerHeight);
     const storyH = storyRef.current?.scrollHeight ?? 0;
     const fits = storyH > 0 && storyH < viewH;
     const rise = fits ? storyH : viewH;
     const storyTravel = fits ? 0 : Math.max(0, storyH - viewH);
     return { viewH, storyH, rise, storyTravel, total: rise + storyTravel };
+  };
+
+  const scrolled = () => {
+    const track = trackRef.current;
+    if (!track) return 0;
+    return Math.max(0, window.scrollY - pageTop(track));
   };
 
   const panelHeight = useTransform(layoutTick, () => {
@@ -55,14 +73,12 @@ function MobilePhotoStory({
     return "100%";
   });
   const panelY = useTransform([scrollYProgress, layoutTick], () => {
-    const { rise, total } = measure();
-    const scrolled = total * scrollYProgress.get();
-    return rise - Math.min(rise, scrolled);
+    const { rise } = measure();
+    return rise - Math.min(rise, scrolled());
   });
   const storyY = useTransform([scrollYProgress, layoutTick], () => {
-    const { rise, storyTravel, total } = measure();
-    const scrolled = total * scrollYProgress.get();
-    return -Math.min(storyTravel, Math.max(0, scrolled - rise));
+    const { rise, storyTravel } = measure();
+    return -Math.min(storyTravel, Math.max(0, scrolled() - rise));
   });
 
   useLayoutEffect(() => {
@@ -75,17 +91,19 @@ function MobilePhotoStory({
     const observer = new ResizeObserver(apply);
     if (storyRef.current) observer.observe(storyRef.current);
     window.addEventListener("resize", apply);
+    window.visualViewport?.addEventListener("resize", apply);
     document.fonts?.ready.then(apply).catch(() => undefined);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", apply);
+      window.visualViewport?.removeEventListener("resize", apply);
     };
   }, [layoutTick]);
 
   if (reduce) {
     return (
       <section className={pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : undefined}>
-        <div className="relative h-svh w-full">
+        <div className="relative h-dvh w-full">
           <CoverImage
             image={cover}
             alt={coverAlt}
@@ -101,8 +119,8 @@ function MobilePhotoStory({
   }
 
   return (
-    <section ref={trackRef} className={`relative h-svh touch-pan-y ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
-      <div ref={stickyRef} className="sticky top-0 h-svh">
+    <section ref={trackRef} className={`relative touch-pan-y [overflow-anchor:none] ${pullUp ? "-mt-[clamp(80px,10.4vw,200px)]" : ""}`}>
+      <div ref={stickyRef} className="sticky top-0 h-dvh">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0">
             <CoverImage
