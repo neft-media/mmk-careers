@@ -238,20 +238,6 @@ export default function Home() {
               А&nbsp;преодолеть боязнь высоты Алексею помогли организованные
               на&nbsp;предприятии тренинги.
             </p>
-            <div data-reveal className="relative">
-              <div className={cn(imageWrapperClasses)}>
-                <Image
-                  src={multanov2}
-                  alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
-                  sizes={imageSizes}
-                  placeholder="blur"
-                  className={cn(imageClasses)}
-                />
-              </div>
-              <div className={cn(imageFootnoteClasses)}>
-                Профессиональное мастерство формируется в&nbsp;команде
-              </div>
-            </div>
             <p>
               Теперь выезды на&nbsp;месторождения, осмотры, ремонт и&nbsp;монтаж
               электрооборудования стали привычны. Но&nbsp;бывают
@@ -326,6 +312,20 @@ export default function Home() {
                 ,&nbsp;&mdash; отмечает молодой специалист.
               </span>
             </Quote>
+            <div data-reveal className="relative">
+              <div className={cn(imageWrapperClasses)}>
+                <Image
+                  src={multanov2}
+                  alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
+                  sizes={imageSizes}
+                  placeholder="blur"
+                  className={cn(imageClasses)}
+                />
+              </div>
+              <div className={cn(imageFootnoteClasses)}>
+                Профессиональное мастерство формируется в&nbsp;команде
+              </div>
+            </div>
           </div>
         </div>
       </div>
