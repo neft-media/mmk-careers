@@ -15,7 +15,7 @@ npm run dev
 
 Сайт откроется на [http://localhost:3000](http://localhost:3000).
 
-Перед запуском скрипт `scripts/build-covers.mjs` нарезает портреты из `public/images/people` и кладёт кадры в `public/covers`. Эту папку не нужно коммитить: она создаётся заново.
+Перед запуском скрипт `scripts/build-covers.mjs` нарезает портреты из `public/images` и кладёт кадры в `public/covers`. Эту папку не нужно коммитить: она создаётся заново.
 
 ## Сборка
 
