@@ -39,6 +39,22 @@
   }
 }
 
+[data-reveal-pending] {
+  opacity: 0;
+  transform: translateY(0.45em);
+}
+
+[data-reveal-ready] {
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+
+[data-reveal-on] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .story-reveal > * > * {
   opacity: 0;
   transform: translateY(-0.4em);
@@ -97,6 +113,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-reveal-pending],
+  [data-reveal-on] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   .story-reveal > * > * {
     opacity: 1;
     filter: none;

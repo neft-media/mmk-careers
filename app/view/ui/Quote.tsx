@@ -27,6 +27,7 @@ export function Quote({
 
   return (
     <div
+      data-reveal
       className={cn(
         "rounded-4xl border border-[#0070ba]/30 py-8 pl-8",
         aside

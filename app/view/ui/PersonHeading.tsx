@@ -8,7 +8,7 @@ export function PersonHeading({
   role: ReactNode;
 }) {
   return (
-    <hgroup className="text-center flex flex-col gap-2">
+    <hgroup data-reveal className="text-center flex flex-col gap-2">
       <h3 className="font-gpn-condensed text-2xl uppercase leading-none">
         {name}
       </h3>

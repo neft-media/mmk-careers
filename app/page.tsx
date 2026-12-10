@@ -8,11 +8,13 @@ import panteleev from "@/public/images/panteleev.jpg";
 import shishkina from "@/public/images/shishkina.jpg";
 import { Hero } from "@/app/view/sections/Hero";
 import { PersonHeading } from "@/app/view/ui/PersonHeading";
+import { SectionHeading } from "@/app/view/ui/SectionHeading";
 import { Quote } from "@/app/view/ui/Quote";
+import { RevealText } from "@/app/view/ui/RevealText";
 import { cn } from "@/app/shared/css";
 
 const wrapperClasses = cn(
-  "max-w-350 mx-auto grid grid-cols-[250px_minmax(0,1fr)] px-6 text-xl",
+  "max-w-350 mx-auto grid grid-cols-[250px_minmax(0,1fr)] px-6 text-xl max-[950px]:text-base",
   "max-[1200px]:grid-cols-[1fr]",
 );
 const contentWrapperClasses = cn(
@@ -42,14 +44,14 @@ const footnoteClasses = cn(
   "max-[950px]:static max-[950px]:w-full max-[950px]:mt-4 max-[950px]:text-center",
 );
 const imageFootnoteClasses = cn(footnoteClasses, "bottom-0 top-auto");
-const infoFootnoteClasses = cn(footnoteClasses, "text-center");
-const quoteWrapperClasses = "col-span-2 pl-6";
+const infoFootnoteClasses = cn(footnoteClasses, "text-center max-[950px]:mb-8");
+const quoteWrapperClasses = "col-span-2 pl-6 max-[1200px]:pl-0";
 
 export default function Home() {
   return (
     <main className="flex flex-col gap-25">
       <Hero />
-
+      <RevealText>
       <div className={cn(wrapperClasses)}>
         <div className={cn(contentWrapperClasses, "col-start-2")}>
           <div className={cn(sectionClasses)}>
@@ -110,11 +112,11 @@ export default function Home() {
       {/* Скучных дней не&nbsp;бывает */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Скучных дней не&nbsp;бывает</h2>
+          <SectionHeading className={cn(h2Classes)}>Скучных дней не&nbsp;бывает</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
-            <div className="relative">
+            <div data-reveal className="relative">
               <div className={cn(imageWrapperClasses)}>
                 <Image
                   src={lavruhin1}
@@ -166,7 +168,7 @@ export default function Home() {
               </em>
               ,&nbsp;&mdash; говорит молодой энергетик.
             </p>
-            <div className="relative">
+            <div data-reveal className="relative">
               <div className={cn(imageWrapperClasses)}>
                 <Image
                   src={lavruhin2}
@@ -194,11 +196,11 @@ export default function Home() {
       {/* Работа учит ответственности */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Работа учит ответственности</h2>
+          <SectionHeading className={cn(h2Classes)}>Работа учит ответственности</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
-            <div className="relative">
+            <div data-reveal className="relative">
               <div className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov1}
@@ -236,7 +238,7 @@ export default function Home() {
               А&nbsp;преодолеть боязнь высоты Алексею помогли организованные
               на&nbsp;предприятии тренинги.
             </p>
-            <div className="relative">
+            <div data-reveal className="relative">
               <div className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov2}
@@ -279,9 +281,9 @@ export default function Home() {
       {/* Главный навык - внимательность */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>
+          <SectionHeading className={cn(h2Classes)}>
             Главный навык&nbsp;&mdash; внимательность
-          </h2>
+          </SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
@@ -331,7 +333,7 @@ export default function Home() {
       {/* Можно строить планы на будущее */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Можно строить планы на&nbsp;будущее</h2>
+          <SectionHeading className={cn(h2Classes)}>Можно строить планы на&nbsp;будущее</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
@@ -388,12 +390,12 @@ export default function Home() {
       {/* Север не терпит суеты */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Север не&nbsp;терпит суеты</h2>
+          <SectionHeading className={cn(h2Classes)}>Север не&nbsp;терпит суеты</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
-            <div className="relative">
-              <div className={cn(imageWrapperClasses)}>
+            <div data-reveal className="relative">
+              <div className={cn(imageWrapperClasses, "max-[950px]:h-auto max-[950px]:aspect-[3/2]")}>
                 <Image
                   src={podchuvalov}
                   alt="Дмитрий Подчувалов, электромонтер по ремонту и обслуживанию электрооборудования"
@@ -403,7 +405,7 @@ export default function Home() {
                 />
               </div>
               <div className={cn(imageFootnoteClasses)}>
-                Профессия, которая меняет характер.
+                Профессия, которая меняет характер
               </div>
             </div>
             <PersonHeading
@@ -450,7 +452,7 @@ export default function Home() {
       {/* Кадры для отрасли */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Кадры для отрасли</h2>
+          <SectionHeading className={cn(h2Classes)}>Кадры для отрасли</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
@@ -534,7 +536,7 @@ export default function Home() {
       {/* Верный выбор */}
       <div className={cn(wrapperClasses)}>
         <div>
-          <h2 className={cn(h2Classes)}>Верный выбор</h2>
+          <SectionHeading className={cn(h2Classes)}>Верный выбор</SectionHeading>
         </div>
         <div className={cn(contentWrapperClasses)}>
           <div className={cn(sectionClasses)}>
@@ -552,6 +554,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+      </RevealText>
     </main>
   );
 }
