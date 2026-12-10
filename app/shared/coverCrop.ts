@@ -64,7 +64,7 @@ export function snapAspectKey(ratio: number): CoverAspectKey {
 export function coverSrc(file: string, aspect: string, focusX: number, focusY: number) {
   const slug = file
     .replace(/^\//, "")
-    .replace(/^images\/peoples\//, "")
+    .replace(/^images\/people\//, "")
     .replace(/\.(jpe?g|png|webp)$/i, "")
     .replaceAll("/", "-");
   return `/covers/${slug}-${aspect}-${Math.round(focusX * 1000)}-${Math.round(focusY * 1000)}.webp`;
@@ -72,11 +72,11 @@ export function coverSrc(file: string, aspect: string, focusX: number, focusY: n
 
 // Every crop the page can ask for. The static build writes these files.
 export const COVER_SOURCES: { file: string; focus: readonly (readonly [number, number])[] }[] = [
-  { file: "/images/peoples/lavruhin/main.jpg", focus: [[0.7, 0.5], [0.55, 0.5]] },
-  { file: "/images/peoples/multanov/main.jpg", focus: [[0.7, 0.5], [0.4, 0.5]] },
-  { file: "/images/peoples/podchuvalov/main.jpg", focus: [[1, 0.5], [0.85, 0.5]] },
-  { file: "/images/peoples/panteleev.jpg", focus: [[0.5, 0.2]] },
-  { file: "/images/peoples/shishkina.jpg", focus: [[0.5, 0.15]] },
+  { file: "/images/people/lavruhin/main.jpg", focus: [[0.7, 0.5], [0.55, 0.5]] },
+  { file: "/images/people/multanov/main.jpg", focus: [[0.7, 0.5], [0.4, 0.5]] },
+  { file: "/images/people/podchuvalov/main.jpg", focus: [[1, 0.5], [0.85, 0.5]] },
+  { file: "/images/people/panteleev.jpg", focus: [[0.5, 0.2]] },
+  { file: "/images/people/shishkina.jpg", focus: [[0.5, 0.15]] },
 ];
 
 export function coverVariant(

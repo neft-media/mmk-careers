@@ -1,15 +1,15 @@
-import lavruhinCoverFile from "@/public/images/peoples/lavruhin/main.jpg";
-import lavruhinPortraitFile from "@/public/images/peoples/lavruhin/1.jpg";
-import multanovCoverFile from "@/public/images/peoples/multanov/main.jpg";
-import multanovPortraitFile from "@/public/images/peoples/multanov/1.jpg";
-import podchuvalovCoverFile from "@/public/images/peoples/podchuvalov/main.jpg";
+import lavruhinCoverFile from "@/public/images/people/lavruhin/main.jpg";
+import lavruhinPortraitFile from "@/public/images/people/lavruhin/1.jpg";
+import multanovCoverFile from "@/public/images/people/multanov/main.jpg";
+import multanovPortraitFile from "@/public/images/people/multanov/1.jpg";
+import podchuvalovCoverFile from "@/public/images/people/podchuvalov/main.jpg";
 import { placed, type PlacedImage } from "@/app/shared/coverCrop";
 import type { StaticImageData } from "next/image";
 import { Fragment, type ReactNode } from "react";
 
-const lavruhinCover = placed(lavruhinCoverFile, "/images/peoples/lavruhin/main.jpg");
-const multanovCover = placed(multanovCoverFile, "/images/peoples/multanov/main.jpg");
-const podchuvalovCover = placed(podchuvalovCoverFile, "/images/peoples/podchuvalov/main.jpg");
+const lavruhinCover = placed(lavruhinCoverFile, "/images/people/lavruhin/main.jpg");
+const multanovCover = placed(multanovCoverFile, "/images/people/multanov/main.jpg");
+const podchuvalovCover = placed(podchuvalovCoverFile, "/images/people/podchuvalov/main.jpg");
 
 export type PhotoPerson = {
   id: string;

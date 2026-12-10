@@ -12,8 +12,6 @@
   --text-lead: clamp(22px, calc(2.1596vw + 13.9014px), 45px);
   --text-name: clamp(40px, calc(3.2864vw + 27.6761px), 75px);
   --text-title: clamp(48px, calc(6.7606vw + 22.6479px), 120px);
-  --text-hero: clamp(40px, calc(7.5117vw + 11.831px), 120px);
-  --text-figure: clamp(72px, calc(13.4628vw + 21.5113px), 280px);
   --text-marquee: clamp(120px, calc(18.123vw + 52.039px), 400px);
 }
 

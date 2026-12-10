@@ -15,7 +15,7 @@ npm run dev
 
 Сайт откроется на [http://localhost:3000](http://localhost:3000).
 
-Перед запуском скрипт `scripts/build-covers.mjs` нарезает портреты из `public/images/peoples` и кладёт кадры в `public/covers`. Эту папку не нужно коммитить: она создаётся заново. Предупреждение Node про `type: module` на этом шаге можно не исправлять, сборка от него не ломается.
+Перед запуском скрипт `scripts/build-covers.mjs` нарезает портреты из `public/images/people` и кладёт кадры в `public/covers`. Эту папку не нужно коммитить: она создаётся заново.
 
 ## Сборка
 

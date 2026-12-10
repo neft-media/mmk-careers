@@ -3,7 +3,6 @@
 import type { PlainPerson } from "@/app/model/people/people";
 import { useDesktopMotion } from "@/app/shared/hooks/useDesktopMotion";
 import { usePinnedWheel } from "@/app/shared/hooks/usePinnedWheel";
-import { getLenis } from "@/app/shared/lenis";
 import { TitlePhrase } from "@/app/view/sections/HorizontalTitle";
 import { SectionTitle } from "@/app/view/sections/SectionTitle";
 import { GrowTitle } from "@/app/view/ui/GrowTitle";
@@ -273,7 +272,6 @@ export function NoPhotoSection(person: PlainPerson) {
 
     const holdScroll = () => {
       if (releaseScroll) return;
-      getLenis()?.stop();
       const block = (event: Event) => {
         event.preventDefault();
       };
@@ -289,7 +287,6 @@ export function NoPhotoSection(person: PlainPerson) {
         window.removeEventListener("wheel", block, { capture: true });
         window.removeEventListener("touchmove", block, { capture: true });
         window.removeEventListener("keydown", blockKeys, { capture: true });
-        getLenis()?.start();
         releaseScroll = null;
       };
     };

@@ -1,6 +1,5 @@
 "use client";
 
-import { scrollByY } from "@/app/shared/lenis";
 import { useEffect, type RefObject } from "react";
 
 export function usePinnedWheel(
@@ -21,7 +20,7 @@ export function usePinnedWheel(
       if (!isPinned() || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      scrollByY(event.deltaX);
+      window.scrollBy(0, event.deltaX);
     };
 
     let lastX = 0;
@@ -48,7 +47,7 @@ export function usePinnedWheel(
       }
       if (axis !== "x" || !isPinned()) return;
       event.preventDefault();
-      scrollByY(lastX - touch.clientX);
+      window.scrollBy(0, lastX - touch.clientX);
       lastX = touch.clientX;
     };
 

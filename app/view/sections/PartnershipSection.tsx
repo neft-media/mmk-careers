@@ -1,9 +1,9 @@
-import panteleevFile from "@/public/images/peoples/panteleev.jpg";
-import shishkinaFile from "@/public/images/peoples/shishkina.jpg";
+import panteleevFile from "@/public/images/people/panteleev.jpg";
+import shishkinaFile from "@/public/images/people/shishkina.jpg";
 import { placed } from "@/app/shared/coverCrop";
 
-const panteleev = placed(panteleevFile, "/images/peoples/panteleev.jpg");
-const shishkina = placed(shishkinaFile, "/images/peoples/shishkina.jpg");
+const panteleev = placed(panteleevFile, "/images/people/panteleev.jpg");
+const shishkina = placed(shishkinaFile, "/images/people/shishkina.jpg");
 import QuoteIcon from "@/public/icons/quote.svg";
 import { PhotoStorySection } from "@/app/view/sections/PhotoStorySection";
 import { GrowTitle } from "@/app/view/ui/GrowTitle";

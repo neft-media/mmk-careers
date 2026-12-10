@@ -8,7 +8,6 @@ import { CoverImage } from "@/app/view/ui/CoverImage";
 import { HorizontalTitle, TitlePhrase } from "@/app/view/sections/HorizontalTitle";
 import { useDesktopMotion } from "@/app/shared/hooks/useDesktopMotion";
 import { usePinnedWheel } from "@/app/shared/hooks/usePinnedWheel";
-import { getLenis } from "@/app/shared/lenis";
 
 const STEP_EASE = [0.22, 0.7, 0.2, 1] as const;
 const REWIND_EASE = [0.45, 0, 0.2, 1] as const;
@@ -424,7 +423,6 @@ export function PhotoStorySection({
 
     const holdScroll = () => {
       if (releaseScroll) return;
-      getLenis()?.stop();
       const block = (event: Event) => {
         event.preventDefault();
       };
@@ -440,7 +438,6 @@ export function PhotoStorySection({
         window.removeEventListener("wheel", block, { capture: true });
         window.removeEventListener("touchmove", block, { capture: true });
         window.removeEventListener("keydown", blockKeys, { capture: true });
-        getLenis()?.start();
         releaseScroll = null;
       };
     };

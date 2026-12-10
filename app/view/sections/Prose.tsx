@@ -8,7 +8,7 @@ export function Prose({ children, className = "" }: { children: ReactNode; class
 
   return (
     <div
-      className={`mx-auto flex w-full max-w-[1200px] flex-col gap-[clamp(28px,3.125vw,60px)] px-6 text-body leading-[1.33] min-[1200px]:px-0 ${className}`}
+      className={`flex w-full flex-col gap-12 text-xl ${className}`}
     >
       {Children.map(children, (child, index) =>
         isValidElement(child) ? (

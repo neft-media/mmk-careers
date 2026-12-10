@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SmoothScroll } from "@/app/shared/providers/SmoothScroll";
 
 const gpn = localFont({
   src: [
@@ -49,10 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ru"
       className={`${gpn.variable} ${gpnCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-white font-gpn text-black">
-        <SmoothScroll />
-        {children}
-      </body>
+      <body className="min-h-full bg-white font-gpn text-black pb-25">{children}</body>
     </html>
   );
 }
