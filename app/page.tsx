@@ -120,7 +120,7 @@ export default function Home() {
               <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={lavruhin}
-                  alt="Захар Лаврухин, электромонтер диспетчерского оборудования и телеавтоматики"
+                  alt="Захар Лаврухин в каске работает у распределительного щита с измерительными приборами"
                   sizes={imageSizes}
                   placeholder="blur"
                   className={cn(imageClasses)}
@@ -189,7 +189,7 @@ export default function Home() {
               <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov}
-                  alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
+                  alt="Алексей Мултанов в спецодежде и каске с инструментом на производственной площадке"
                   sizes={imageSizes}
                   placeholder="blur"
                   className={cn(imageClasses)}
@@ -297,7 +297,7 @@ export default function Home() {
               <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov2}
-                  alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
+                  alt="Алексей Мултанов с коллегой у учебного стенда «Электромонтаж и наладка»"
                   sizes={imageSizes}
                   placeholder="blur"
                   className={cn(imageClasses)}
@@ -379,7 +379,7 @@ export default function Home() {
               <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={podchuvalov}
-                  alt="Дмитрий Подчувалов, электромонтер по ремонту и обслуживанию электрооборудования"
+                  alt="Дмитрий Подчувалов в каске проверяет оборудование цифровым мультиметром"
                   sizes={imageSizes}
                   placeholder="blur"
                   className={cn(imageClasses)}
@@ -455,6 +455,7 @@ export default function Home() {
             <div className={cn(quoteWrapperClasses)}>
               <Quote
                 image={panteleev}
+                imageAlt="Григорий Пантелеев, руководитель направления по производственному обучению «Газпромнефть Энергосистем»"
                 name="Григорий Пантелеев"
                 caption={
                   <>
@@ -491,6 +492,7 @@ export default function Home() {
             <div className={cn(quoteWrapperClasses)}>
               <Quote
                 image={shishkina}
+                imageAlt="Виктория Шишкина, заместитель директора по учебно-методической работе Муравленковского многопрофильного колледжа"
                 name="Виктория Шишкина"
                 caption={
                   <>

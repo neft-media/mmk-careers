@@ -26,20 +26,11 @@ const gpnCondensed = localFont({
   display: "swap",
 });
 
-const title = "Как молодые электромонтеры начинают карьеру в нефтяной отрасли";
-const description =
-  "Электромонтеры из Муравленко рассказывают, как Муравленковский колледж и «Газпромнефть Энергосистемы» помогают освоить профессию и начать работу на Ямале.";
-
 export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
-    title,
-    description,
-    siteName: "NEFT",
-    locale: "ru_RU",
-    type: "article",
-  },
+  title:
+    "Первая смена: как молодые электромонтеры начинают карьеру в нефтяной отрасли",
+  description:
+    "Выпускники Муравленковского колледжа рассказывают, как начинают работу электромонтерами в «Газпромнефть Энергосистемы» и чему учатся у наставников на Ямале.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

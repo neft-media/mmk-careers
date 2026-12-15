@@ -11,19 +11,24 @@ export function Quote({
   children,
   className,
   image,
+  imageAlt,
   name,
   caption,
 }: {
   children: ReactNode;
   className?: string;
   image?: StaticImageData;
+  imageAlt?: string;
   name?: ReactNode;
   caption?: ReactNode;
 }) {
   const aside = Boolean(image) && (hasText(name) || hasText(caption));
-  const imageAlt = [name, caption].find(
-    (value): value is string => typeof value === "string" && value !== "",
-  );
+  const resolvedAlt =
+    imageAlt?.trim() ||
+    [name, caption].find(
+      (value): value is string => typeof value === "string" && value !== "",
+    ) ||
+    "";
 
   return (
     <div
@@ -47,7 +52,7 @@ export function Quote({
         <figure className="flex w-62.5 flex-col items-center gap-2 pr-8 text-center max-[950px]:w-full max-[950px]:pr-0">
             <Image
               src={image}
-              alt={imageAlt ?? ""}
+              alt={resolvedAlt}
               sizes="150px"
               placeholder="blur"
               className="block h-37.5 w-37.5 rounded-full object-cover"
