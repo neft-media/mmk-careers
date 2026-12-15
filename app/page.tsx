@@ -117,7 +117,7 @@ export default function Home() {
           </div>
           <div className={cn(contentWrapperClasses)}>
             <div className={cn(sectionClasses)}>
-              <div className={cn(imageWrapperClasses)}>
+              <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={lavruhin}
                   alt="Захар Лаврухин, электромонтер диспетчерского оборудования и телеавтоматики"
@@ -186,7 +186,7 @@ export default function Home() {
           </div>
           <div className={cn(contentWrapperClasses)}>
             <div className={cn(sectionClasses)}>
-              <div className={cn(imageWrapperClasses)}>
+              <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov}
                   alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
@@ -294,7 +294,7 @@ export default function Home() {
                   ,&nbsp;&mdash; отмечает молодой специалист.
                 </span>
               </Quote>
-              <div className={cn(imageWrapperClasses)}>
+              <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={multanov2}
                   alt="Алексей Мултанов, электромонтер по ремонту и обслуживанию электрооборудования"
@@ -377,6 +377,7 @@ export default function Home() {
           <div className={cn(contentWrapperClasses)}>
             <div className={cn(sectionClasses)}>
               <div
+                data-reveal
                 className={cn(
                   imageWrapperClasses,
                   "max-[950px]:h-auto max-[950px]:aspect-[3/2]",
