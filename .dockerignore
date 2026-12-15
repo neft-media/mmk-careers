@@ -6,7 +6,6 @@ npm-debug.log
 
 .next
 out
-public/covers
 
 .git
 .gitignore

@@ -32,10 +32,10 @@ const imageWrapperRoundedClasses =
 const imageRoundedClasses =
   "rounded-[10px] rounded-tl-[90px] rounded-br-[90px]";
 const imageWrapperClasses = cn(
-  "relative w-full h-125 overflow-hidden p-[10px] border border-[#0070ba]/30",
+  "relative w-full overflow-hidden p-[10px] border border-[#0070ba]/30",
   imageWrapperRoundedClasses,
 );
-const imageClasses = cn("w-full h-full object-cover", imageRoundedClasses);
+const imageClasses = cn("block h-auto w-full", imageRoundedClasses);
 const imageSizes =
   "(max-width: 950px) calc(100vw - 68px), (max-width: 1200px) calc(100vw - 342px), (max-width: 1400px) calc(100vw - 616px), 784px";
 const footnoteClasses = cn(
@@ -376,13 +376,7 @@ export default function Home() {
           </div>
           <div className={cn(contentWrapperClasses)}>
             <div className={cn(sectionClasses)}>
-              <div
-                data-reveal
-                className={cn(
-                  imageWrapperClasses,
-                  "max-[950px]:h-auto max-[950px]:aspect-[3/2]",
-                )}
-              >
+              <div data-reveal className={cn(imageWrapperClasses)}>
                 <Image
                   src={podchuvalov}
                   alt="Дмитрий Подчувалов, электромонтер по ремонту и обслуживанию электрооборудования"

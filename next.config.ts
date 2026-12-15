@@ -2,9 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
+  trailingSlash: true,
   images: {
     unoptimized: true,
   },
+  basePath: "/mmk-careers",
 
   webpack(config) {
     const fileLoaderRule = config.module.rules.find((rule: { test?: { test?: (value: string) => boolean } }) =>
