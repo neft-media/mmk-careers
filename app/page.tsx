@@ -75,15 +75,6 @@ export default function Home() {
                 выпускники присоединяются к&nbsp;команде. Так они получают
                 востребованную профессию и&nbsp;уверенность в&nbsp;будущем.
               </p>
-              <div data-reveal className={cn(imageWrapperClasses)}>
-                <Image
-                  src={top10}
-                  alt="Электромонтажники вошли в топ-10 самых востребованных специалистов в 2026 году"
-                  sizes={imageSizes}
-                  placeholder="blur"
-                  className={cn(imageClasses)}
-                />
-              </div>
               <div className="relative">
                 <aside className={infoFootnoteClasses}>
                   <p>
