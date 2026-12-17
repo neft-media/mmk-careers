@@ -1,4 +1,5 @@
 import Image from "next/image";
+import top10 from "@/public/images/top-10.jpg";
 import lavruhin from "@/public/images/lavruhin.jpg";
 import multanov from "@/public/images/multanov.jpg";
 import multanov2 from "@/public/images/multanov-2.jpg";
@@ -74,6 +75,15 @@ export default function Home() {
                 выпускники присоединяются к&nbsp;команде. Так они получают
                 востребованную профессию и&nbsp;уверенность в&nbsp;будущем.
               </p>
+              <div data-reveal className={cn(imageWrapperClasses)}>
+                <Image
+                  src={top10}
+                  alt="Электромонтажники вошли в топ-10 самых востребованных специалистов в 2026 году"
+                  sizes={imageSizes}
+                  placeholder="blur"
+                  className={cn(imageClasses)}
+                />
+              </div>
               <div className="relative">
                 <aside className={infoFootnoteClasses}>
                   <p>
@@ -91,8 +101,16 @@ export default function Home() {
                   в&nbsp;электромонтажниках, техниках-электриках
                   и&nbsp;электромонтерах в&nbsp;России выросла на&nbsp;57%.
                   А&nbsp;в&nbsp;2026 году электромонтажники вошли в&nbsp;топ-10
-                  самых востребованных специалистов, сообщало РБК
-                  со&nbsp;ссылкой на&nbsp;данные кадрового портала hh.ru.
+                  самых востребованных специалистов,{" "}
+                  <a
+                    href="https://www.rbc.ru/society/14/08/2026/6a7e3d5a9a7947506a866b49"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0070ba] underline decoration-1 underline-offset-4"
+                  >
+                    сообщало
+                  </a>{" "}
+                  РБК со&nbsp;ссылкой на&nbsp;данные кадрового портала hh.ru.
                 </p>
               </div>
               <p>
